@@ -200,12 +200,12 @@
 
 <div class="rodada-bar">
   <label>Rodada em jogo:</label>
-  <button class="rodada-btn ativo" data-r="1" onclick="escolherRodada(1)">1ª</button>
-  <button class="rodada-btn" data-r="2" onclick="escolherRodada(2)">2ª</button>
-  <button class="rodada-btn" data-r="3" onclick="escolherRodada(3)">3ª</button>
-  <button class="rodada-btn" data-r="4" onclick="escolherRodada(4)">4ª</button>
-  <button class="rodada-btn" data-r="0" onclick="escolherRodada(0)" title="Confere todas as cartelas (use se não houver séries)">Todas</button>
-  <span class="rodada-info" id="rodada-info">Concorre a 1ª cartela de cada série</span>
+  <button class="rodada-btn ativo" data-r="1" onclick="escolherRodada(1)">Série A</button>
+  <button class="rodada-btn" data-r="2" onclick="escolherRodada(2)">Série B</button>
+  <button class="rodada-btn" data-r="3" onclick="escolherRodada(3)">Série C</button>
+  <button class="rodada-btn" data-r="4" onclick="escolherRodada(4)">Série D</button>
+  <button class="rodada-btn" data-r="0" onclick="escolherRodada(0)" title="Confere todas as cartelas (use se não houver grupos)">Todas</button>
+  <span class="rodada-info" id="rodada-info">Concorre a Série A de cada grupo</span>
   <span class="rodada-info" id="reg-status" style="margin-left:auto"></span>
 </div>
 
@@ -243,7 +243,7 @@
 </div>
 
 <div class="busca-bar">
-  <input type="search" id="busca" placeholder="🔍 Buscar por nº da série, nº da cartela ou nome do comprador" oninput="buscarCartelasTela(this.value)">
+  <input type="search" id="busca" placeholder="🔍 Buscar por nº do grupo, nº da cartela ou nome do comprador" oninput="buscarCartelasTela(this.value)">
   <span style="font-size:12px;color:var(--texto-mudo)" id="busca-info"></span>
 </div>
 
@@ -285,7 +285,7 @@ var termoBusca  = '';
 var itemAtual   = null;  // alerta em exibição (para registrar o ganhador ao confirmar)
 var registrados = 0;
 var LIMITE = 200;   // cartelas por página — ajuste conforme necessário
-var FRONT_VERSION = '1.15'; // versão deste arquivo verificador.html — atualizar a cada mudança
+var FRONT_VERSION = '1.16'; // versão deste arquivo verificador.html — atualizar a cada mudança
 
 /* ── VERSÃO (front-end + API) ── */
 function atualizarVersaoExibida(versaoApi) {
@@ -436,7 +436,8 @@ function buscarPagina(pagina) {
 /* Rodada N: concorre a cartela de posição N em cada série (0 = todas). */
 function emJogo(c) { return rodadaAtual === 0 || c.posicao === rodadaAtual; }
 
-function textoRodada(n) { return n === 0 ? 'todas as cartelas' : n + 'ª rodada'; }
+function letraSerie(n) { return 'ABCD'.charAt(Number(n) - 1) || ''; }
+function textoRodada(n) { return n === 0 ? 'todas as cartelas' : 'Série ' + letraSerie(n); }
 
 function casaBusca(c) {
   var t = termoBusca.toLowerCase().replace(/^#/, '');
@@ -460,7 +461,7 @@ function aplicarRodada(n, origem) {
     b.classList.toggle('ativo', Number(b.dataset.r) === n);
   });
   var info = document.getElementById('rodada-info');
-  if (info) info.textContent = (n === 0 ? 'Conferindo todas as cartelas' : 'Concorre a ' + n + 'ª cartela de cada série') +
+  if (info) info.textContent = (n === 0 ? 'Conferindo todas as cartelas' : 'Concorre a Série ' + letraSerie(n) + ' de cada grupo') +
     (origem === 'painel' ? ' · definida pelo Painel' : '');
   if (mudou) {
     recalcularAlertas();
@@ -496,7 +497,7 @@ function ajustarRodadaSemSeries() {
   if (cartelas.length && !cartelas.some(function(c) { return c.posicao; }) && rodadaAtual !== 0) {
     aplicarRodada(0, 'manual');
     var info = document.getElementById('rodada-info');
-    if (info) info.textContent += ' · as cartelas ainda não têm série (organize no Cadastro)';
+    if (info) info.textContent += ' · as cartelas ainda não têm grupo (gere no Cadastro)';
   }
 }
 
@@ -687,7 +688,7 @@ function renderCartela(c) {
   return '<div class="cartela ' + cls + '">' +
     '<div class="cartela-header">' +
       '<div><div class="cartela-nome">' + (c.nome || 'Sem comprador') + '</div>' +
-      '<div class="cartela-id">#' + c.id + (c.serie ? ' · Série ' + c.serie : '') + '</div></div>' +
+      '<div class="cartela-id">#' + c.id + (c.serie ? ' · Grupo ' + c.serie + (c.posicao ? ' · Série ' + letraSerie(c.posicao) : '') : '') + '</div></div>' +
       '<div class="cartela-badges">' + badges + '</div>' +
     '</div>' +
     '<div class="cartela-grid">' +
@@ -731,9 +732,9 @@ function mostrarProximoAlerta() {
   registrarGanhadorItem(item); /* grava assim que o alerta aparece: não depende de fechar o aviso */
   document.getElementById('modal-emoji').textContent  = isCheia ? '🏆' : '⭐';
   document.getElementById('modal-titulo').textContent = isCheia ? 'CARTELA CHEIA!' : 'QUINA!';
-  document.getElementById('modal-badge').textContent  = (isCheia ? 'Cartela Cheia' : 'Quina') + (item.rodada ? ' · ' + item.rodada + 'ª rodada' : '');
+  document.getElementById('modal-badge').textContent  = (isCheia ? 'Cartela Cheia' : 'Quina') + (item.rodada ? ' · Série ' + letraSerie(item.rodada) : '');
   document.getElementById('modal-badge').className    = 'tipo-badge ' + (isCheia ? 'tipo-cheia' : 'tipo-quina');
-  document.getElementById('modal-info').textContent   = '#' + c.id + (c.serie ? ' (Série ' + c.serie + ')' : '') + (c.nome ? ' — ' + c.nome : '') + (!isCheia && item.padrao ? ' · ' + item.padrao : '') + (alertasFila.length ? '  (+' + alertasFila.length + ' na fila)' : '');
+  document.getElementById('modal-info').textContent   = '#' + c.id + (c.serie ? ' (Grupo ' + c.serie + ')' : '') + (c.nome ? ' — ' + c.nome : '') + (!isCheia && item.padrao ? ' · ' + item.padrao : '') + (alertasFila.length ? '  (+' + alertasFila.length + ' na fila)' : '');
   document.getElementById('overlay').classList.add('ativo');
   dispararSirene(isCheia ? 'cheia' : 'quina', c.id, item.padrao);
   piscarTitulo(isCheia ? '🏆 CARTELA CHEIA!' : '⭐ QUINA!');

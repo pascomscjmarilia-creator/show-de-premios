@@ -150,11 +150,11 @@
 
     <!-- VENDAS POR SÉRIE -->
     <div class="card" style="border:2px solid var(--verde-medio)">
-      <div class="card-title">📄 Vendas por série</div>
+      <div class="card-title">📄 Vendas por grupo</div>
       <div style="font-size:13px;color:var(--texto-sec);margin-bottom:12px">
-        As cartelas são vendidas por <b>série</b> (uma folha com 4 cartelas). A lista de todas as séries, o comprador, o vendedor e o pagamento ficam numa tela só.
+        As cartelas são vendidas por <b>grupo</b> (um caderno com as Séries A, B, C e D, todas com os mesmos números). A lista de todos os grupos, o comprador, o vendedor e o pagamento ficam numa tela só.
       </div>
-      <a class="btn-primary" href="vendas.html" style="display:block;text-align:center;text-decoration:none;padding:12px">Abrir vendas por série →</a>
+      <a class="btn-primary" href="vendas.html" style="display:block;text-align:center;text-decoration:none;padding:12px">Abrir vendas por grupo →</a>
     </div>
 
     <!-- CRIAR NOVA CARTELA -->
@@ -189,22 +189,22 @@
         </div>
 
         <div style="border-top:1px dashed var(--cinza-borda); margin-top:16px; padding-top:14px">
-          <div style="font-size:12px; font-weight:600; color:var(--verde-escuro); text-transform:uppercase; letter-spacing:.05em; margin-bottom:10px">📄 Gerar séries em lote (4 cartelas cada)</div>
+          <div style="font-size:12px; font-weight:600; color:var(--verde-escuro); text-transform:uppercase; letter-spacing:.05em; margin-bottom:10px">📄 Gerar grupos em lote (Séries A–D)</div>
           <div class="form-row" style="grid-template-columns: 1fr auto; align-items:end">
             <div class="form-group">
-              <label>Quantidade de séries</label>
+              <label>Quantidade de grupos</label>
               <input type="number" id="serieQtd" min="1" max="5000" value="25">
             </div>
-            <button class="btn-buscar" id="btnSerieLote" onclick="gerarSeriesLote()" style="height:38px">Gerar séries</button>
+            <button class="btn-buscar" id="btnSerieLote" onclick="gerarSeriesLote()" style="height:38px">Gerar grupos</button>
           </div>
-          <div style="font-size:11px; color:var(--texto-sec); margin-top:6px">Cada série cria 4 cartelas novas, com números próprios, em sequência.</div>
+          <div style="font-size:11px; color:var(--texto-sec); margin-top:6px">Cada grupo recebe uma cartela nova (números que nenhum outro grupo tem), repetida nas Séries A, B, C e D do caderno.</div>
           <div class="criar-resultado" id="serieLoteResultado"></div>
         </div>
 
         <div style="border-top:1px dashed var(--cinza-borda); margin-top:16px; padding-top:14px">
-          <div style="font-size:12px; font-weight:600; color:var(--verde-escuro); text-transform:uppercase; letter-spacing:.05em; margin-bottom:10px">🗂️ Organizar cartelas existentes em séries</div>
-          <div style="font-size:11px; color:var(--texto-sec); margin-bottom:8px">Agrupa as cartelas que ainda não têm série em blocos de 4, em ordem de número (10001–10004 = série 1, e assim por diante). Sobras ficam sem série. Primeiro mostra o que vai acontecer.</div>
-          <button class="btn-secondary" style="margin-top:0" onclick="organizarSeries()">Organizar em séries…</button>
+          <div style="font-size:12px; font-weight:600; color:var(--verde-escuro); text-transform:uppercase; letter-spacing:.05em; margin-bottom:10px">🗂️ Modelo antigo: juntar cartelas existentes (números diferentes em A–D)</div>
+          <div style="font-size:11px; color:var(--texto-sec); margin-bottom:8px">Só para cartelas antigas, já impressas: agrupa as que ainda não têm grupo em blocos de 4 (cada série com números próprios), em ordem de número (10001–10004 = série 1, e assim por diante). Sobras ficam sem série. Primeiro mostra o que vai acontecer.</div>
+          <button class="btn-secondary" style="margin-top:0" onclick="organizarSeries()">Juntar cartelas antigas…</button>
           <div class="criar-resultado" id="organizarResultado"></div>
         </div>
       </div>
@@ -213,7 +213,7 @@
     <!-- AVANÇADO: CORRIGIR UMA CARTELA ISOLADA -->
     <details class="avancado" style="border:1px dashed var(--cinza-borda);border-radius:12px;padding:10px 12px;background:#fcf8f7">
       <summary style="cursor:pointer;font-weight:600;color:var(--verde-escuro);font-size:13px">⚙️ Avançado: corrigir uma cartela isolada</summary>
-      <div style="font-size:12px;color:var(--texto-sec);margin:8px 0 12px">Use só para acertar uma cartela específica. Para vender, use <b>Vendas por série</b>.</div>
+      <div style="font-size:12px;color:var(--texto-sec);margin:8px 0 12px">Use só para acertar uma cartela específica. Para vender, use <b>Vendas por grupo</b>.</div>
       <div style="display:flex;flex-direction:column;gap:16px">
     <!-- BUSCA -->
     <div class="card">
@@ -339,7 +339,7 @@
 <script src="acesso.js"></script>
 <script>
 var API = 'https://script.google.com/macros/s/AKfycbxi282C_QHoo5Xm7bqinACTWwzNh9x32aWikssVJ7REoIH1lnOSucgPHslkhHvf8PSP/exec';
-var FRONT_VERSION = '1.12'; // versão deste arquivo cadastro.html — atualizar a cada mudança
+var FRONT_VERSION = '1.13'; // versão deste arquivo cadastro.html — atualizar a cada mudança
 
 var cartelaAtual  = null;
 var historicoSessao = [];
@@ -780,12 +780,12 @@ function gerarLote() {
 function gerarSeriesLote() {
   var qtd = parseInt(document.getElementById('serieQtd').value, 10);
   if (!qtd || qtd < 1) { toast('Informe uma quantidade válida', true); return; }
-  if (qtd > 5000) { toast('Máximo de 5.000 séries por vez', true); return; }
-  if (!confirm('Gerar ' + qtd + ' séries (' + (qtd * 4) + ' cartelas novas) na planilha agora?')) return;
+  if (qtd > 5000) { toast('Máximo de 5.000 grupos por vez', true); return; }
+  if (!confirm('Gerar ' + qtd + ' grupos (Séries A–D, ' + (qtd * 4) + ' linhas na planilha) agora?')) return;
 
   var res = document.getElementById('serieLoteResultado');
   res.className = 'criar-resultado show';
-  res.textContent = '⏳ Gerando ' + qtd + ' séries… isso pode levar alguns segundos.';
+  res.textContent = '⏳ Gerando ' + qtd + ' grupos… isso pode levar alguns segundos.';
   var btn = document.getElementById('btnSerieLote');
   btn.disabled = true;
 
@@ -793,12 +793,12 @@ function gerarSeriesLote() {
     btn.disabled = false;
     if (err || !data || !data.sucesso) {
       res.textContent = '❌ Erro: ' + ((data && data.dados && data.dados.mensagem) || (err && err.message) || 'desconhecido');
-      toast('Erro ao gerar séries', true);
+      toast('Erro ao gerar grupos', true);
       return;
     }
     var d = data.dados;
-    res.textContent = '✅ ' + d.totalSeries + ' séries criadas (de ' + d.primeiraSerie + ' a ' + d.ultimaSerie + '), cartelas #' + d.primeiroId + ' a #' + d.ultimoId + '.' + (d.qrGerados ? ' O QR Code de cada série já foi gerado: imprima em Folhas de Série.' : '');
-    toast('✅ ' + d.totalSeries + ' séries geradas!');
+    res.textContent = '✅ ' + d.totalSeries + ' grupos criados (de ' + d.primeiraSerie + ' a ' + d.ultimaSerie + '), cartelas #' + d.primeiroId + ' a #' + d.ultimoId + '.' + (d.qrGerados ? ' O QR Code de cada série já foi gerado: imprima em Folhas de Série.' : '');
+    toast('✅ ' + d.totalSeries + ' grupos gerados!');
     carregarEstatisticas();
   });
 }

@@ -306,7 +306,7 @@ a.btn{text-decoration:none}
         <i class="ti ti-circle-dot"></i> Sorteio de Pedras
       </div>
       <div class="nav-item" onclick="showPanel('cartelas')" id="nav-cartelas">
-        <i class="ti ti-cards"></i> Sorteio de Séries
+        <i class="ti ti-cards"></i> Sorteio de Grupos
       </div>
       <div class="nav-item" onclick="showPanel('videos')" id="nav-videos">
         <i class="ti ti-player-play"></i> Vídeos
@@ -328,7 +328,7 @@ a.btn{text-decoration:none}
         <i class="ti ti-clipboard"></i> Cadastro
       </a>
       <a class="nav-item" href="vendas.html" target="_blank" style="text-decoration:none">
-        <i class="ti ti-receipt"></i> Vendas por série
+        <i class="ti ti-receipt"></i> Vendas por grupo
       </a>
 
       <!-- Mini-board sidebar -->
@@ -399,14 +399,14 @@ a.btn{text-decoration:none}
               </div>
 
               <div class="cfg-linha">
-                <div class="cfg-rotulo"><i class="ti ti-flag-3"></i> Rodada em jogo</div>
+                <div class="cfg-rotulo"><i class="ti ti-flag-3"></i> Série em jogo</div>
                 <div class="seg">
-                  <button class="btn btn-blue" onclick="trocarRodada(1)" id="btnRodada1">1ª</button>
-                  <button class="btn btn-ghost" onclick="trocarRodada(2)" id="btnRodada2">2ª</button>
-                  <button class="btn btn-ghost" onclick="trocarRodada(3)" id="btnRodada3">3ª</button>
-                  <button class="btn btn-ghost" onclick="trocarRodada(4)" id="btnRodada4">4ª</button>
+                  <button class="btn btn-blue" onclick="trocarRodada(1)" id="btnRodada1">A</button>
+                  <button class="btn btn-ghost" onclick="trocarRodada(2)" id="btnRodada2">B</button>
+                  <button class="btn btn-ghost" onclick="trocarRodada(3)" id="btnRodada3">C</button>
+                  <button class="btn btn-ghost" onclick="trocarRodada(4)" id="btnRodada4">D</button>
                 </div>
-                <div class="cfg-desc" id="rodadaDesc">1ª rodada: concorre a 1ª cartela de cada série</div>
+                <div class="cfg-desc" id="rodadaDesc">Série A: concorre a Série A de cada grupo</div>
               </div>
 
               <div class="cfg-linha">
@@ -448,7 +448,7 @@ a.btn{text-decoration:none}
       <!-- ════ PAINEL SORTEIO CARTELAS ════ -->
       <div class="panel" id="panel-cartelas">
         <div class="card">
-          <div class="card-title"><i class="ti ti-cards"></i> Sorteio de Séries</div>
+          <div class="card-title"><i class="ti ti-cards"></i> Sorteio de Grupos</div>
 
           <!-- Contador -->
           <div class="stats-row" id="cartelaStats">
@@ -459,7 +459,7 @@ a.btn{text-decoration:none}
 
           <div style="display:flex;gap:16px;align-items:center;margin-top:12px;font-size:13px;color:#aaa;flex-wrap:wrap">
             <span>Concorrem:</span>
-            <label style="cursor:pointer"><input type="radio" name="scModo" value="todas" checked onchange="_scMudarModo()"> Todas as séries</label>
+            <label style="cursor:pointer"><input type="radio" name="scModo" value="todas" checked onchange="_scMudarModo()"> Todos os grupos</label>
             <label style="cursor:pointer"><input type="radio" name="scModo" value="vendidas" onchange="_scMudarModo()"> Só as vendidas</label>
           </div>
           <label style="display:flex;gap:8px;align-items:center;margin-top:8px;font-size:13px;color:#aaa;cursor:pointer">
@@ -493,7 +493,7 @@ a.btn{text-decoration:none}
 
         <!-- Resultado -->
         <div class="cartela-result" id="cartelaResult">
-          <div style="font-size:13px;color:#fbbf24;font-weight:700;letter-spacing:.1em;text-transform:uppercase;margin-bottom:8px">🎉 Série Sorteada!</div>
+          <div style="font-size:13px;color:#fbbf24;font-weight:700;letter-spacing:.1em;text-transform:uppercase;margin-bottom:8px">🎉 Grupo Sorteado!</div>
           <div class="cartela-result-num" id="resNumero">—</div>
           <div class="cartela-result-nome" id="resNome"></div>
           <div class="cartela-result-info" id="resInfo"></div>
@@ -511,25 +511,25 @@ a.btn{text-decoration:none}
           <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
             <select id="ganhTipo" style="padding:8px;border-radius:8px;background:#221412;color:#e5e5e5;border:1px solid #432723">
               <option value="todos">Todos</option><option value="quina">Quinas</option>
-              <option value="cheia">Cartelas cheias</option><option value="sorteio">Sorteio de séries</option>
+              <option value="cheia">Cartelas cheias</option><option value="sorteio">Sorteio de grupos</option>
             </select>
             <select id="ganhRodada" style="padding:8px;border-radius:8px;background:#221412;color:#e5e5e5;border:1px solid #432723">
-              <option value="0">Todas as rodadas</option><option value="1">1ª rodada</option><option value="2">2ª rodada</option>
-              <option value="3">3ª rodada</option><option value="4">4ª rodada</option>
+              <option value="0">Todas as séries</option><option value="1">Série A</option><option value="2">Série B</option>
+              <option value="3">Série C</option><option value="4">Série D</option>
             </select>
           </div>
           <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap">
             <button class="btn btn-gold" onclick="mostrarGanhadoresTelao()"><i class="ti ti-device-tv"></i> Mostrar no Telão</button>
             <button class="btn btn-ghost" onclick="ocultarGanhadoresTelao()"><i class="ti ti-eye-off"></i> Ocultar do Telão</button>
           </div>
-          <div style="font-size:12px;color:#777;margin-top:6px">Mostra os mais recentes (até 24), com rodada, série e cartela em destaque. Sem telefone. Fica na tela até você ocultar; com mais de 6, troca de página sozinho.</div>
+          <div style="font-size:12px;color:#777;margin-top:6px">Mostra os mais recentes (até 24), com série, grupo e cartela em destaque. Sem telefone. Fica na tela até você ocultar; com mais de 6, troca de página sozinho.</div>
           <div class="feedback" id="fbGanh"></div>
         </div>
 
         <div class="card">
-          <div class="card-title"><i class="ti ti-list"></i> Séries sorteadas (<span id="scHistoricoCount">0</span>)</div>
+          <div class="card-title"><i class="ti ti-list"></i> Grupos sorteados (<span id="scHistoricoCount">0</span>)</div>
           <table style="width:100%;border-collapse:collapse;font-size:13px">
-            <thead><tr style="color:#777;text-align:left"><th style="padding:4px 10px">Série</th><th style="padding:4px 10px">Comprador</th><th style="padding:4px 10px">Telefone</th><th style="padding:4px 10px">Hora</th></tr></thead>
+            <thead><tr style="color:#777;text-align:left"><th style="padding:4px 10px">Grupo</th><th style="padding:4px 10px">Comprador</th><th style="padding:4px 10px">Telefone</th><th style="padding:4px 10px">Hora</th></tr></thead>
             <tbody id="scHistoricoBody"><tr><td colspan="4" style="text-align:center;color:#5a342e;padding:16px">Nenhum sorteio ainda.</td></tr></tbody>
           </table>
         </div>
@@ -1320,11 +1320,13 @@ function broadcastDraw(n, sponsor){
 /* ══════════════════════════════════════════════════════════
    FASE
 ══════════════════════════════════════════════════════════ */
+/* rodada 1–4 = Série A–D do caderno (as 4 séries do grupo têm os mesmos números) */
+function letraSerie(r){ return 'ABCD'.charAt(Number(r)-1) || ''; }
 function setRodadaUI(r){
   rodada=r;
   for(let i=1;i<=4;i++){ const b=document.getElementById('btnRodada'+i); if(b) b.className='btn '+(i===r?'btn-blue':'btn-ghost'); }
   const d=document.getElementById('rodadaDesc');
-  if(d) d.textContent=r+'ª rodada: concorre a '+r+'ª cartela de cada série. Trocar de rodada zera as pedras.';
+  if(d) d.textContent='Série '+letraSerie(r)+': concorre a Série '+letraSerie(r)+' de cada grupo. Trocar de série zera as pedras.';
   ls('bingo_rodada',String(r));
 }
 function trocarRodada(r){
@@ -1338,8 +1340,8 @@ function mostrarModalRodada(r){
   div.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:9999;display:flex;align-items:center;justify-content:center';
   div.innerHTML='<div style="background:#221412;border:1px solid #432723;border-radius:12px;padding:28px 32px;text-align:center;max-width:360px;width:90%">'+
     '<div style="font-size:32px;margin-bottom:12px">🏁</div>'+
-    '<div style="font-size:16px;font-weight:700;color:#fff;margin-bottom:8px">Começar a '+r+'ª rodada?</div>'+
-    '<div style="font-size:13px;color:#888;margin-bottom:24px">As pedras sorteadas serão zeradas em todas as telas, a fase volta para Quina e o Verificador passa a conferir só a '+r+'ª cartela de cada série.</div>'+
+    '<div style="font-size:16px;font-weight:700;color:#fff;margin-bottom:8px">Começar a Série '+letraSerie(r)+'?</div>'+
+    '<div style="font-size:13px;color:#888;margin-bottom:24px">As pedras sorteadas serão zeradas em todas as telas, a fase volta para Quina e o Verificador passa a conferir a Série '+letraSerie(r)+' de cada grupo.</div>'+
     '<div style="display:flex;gap:10px;justify-content:center">'+
       '<button onclick="document.getElementById(\'modalRodada\').remove()" style="background:#432723;color:#ccc;border:none;border-radius:8px;padding:10px 24px;cursor:pointer;font-size:14px">Cancelar</button>'+
       '<button onclick="confirmarRodada('+r+')" style="background:#c1340e;color:#fff;border:none;border-radius:8px;padding:10px 24px;cursor:pointer;font-size:14px;font-weight:700">Começar</button>'+
@@ -1427,7 +1429,7 @@ function carregarContadorCartelas(){
   _scStatus('Carregando…');
   _scJsonp(scriptUrl + '?acao=listarVendas', function(err, data){
     _sc.carregando = false;
-    if(err || !data || !data.sucesso){ _scStatus('Erro ao carregar as séries.'); return; }
+    if(err || !data || !data.sucesso){ _scStatus('Erro ao carregar os grupos.'); return; }
     _sc.series = (data.dados && data.dados.series) || [];
     _scRestaurarModo();
     _scRecalcular();
@@ -1476,10 +1478,10 @@ function _scRecalcular(){
   const btn = document.getElementById('btnSortearCartela');
   if(btn) btn.disabled = (disp===0 || _sc.carregando);
   let msg;
-  if(!_sc.series.length)  msg = '⚠️ Nenhuma série encontrada. Organize as cartelas em séries no Cadastro.';
-  else if(!pool.length)   msg = '⚠️ Nenhuma série vendida ainda. Escolha "Todas as séries" ou registre as vendas em "Vendas por série".';
-  else if(disp===0)       msg = '⚠️ Todas as séries concorrentes já foram sorteadas!';
-  else                    msg = disp+' série'+(disp!==1?'s':'')+' concorrendo'+(semDono? ' ('+semDono+' ainda sem comprador lançado)':'');
+  if(!_sc.series.length)  msg = '⚠️ Nenhum grupo encontrado. Gere os grupos no Cadastro.';
+  else if(!pool.length)   msg = '⚠️ Nenhum grupo vendido ainda. Escolha "Todos os grupos" ou registre as vendas em "Vendas por grupo".';
+  else if(disp===0)       msg = '⚠️ Todos os grupos concorrentes já foram sorteados!';
+  else                    msg = disp+' grupo'+(disp!==1?'s':'')+' concorrendo'+(semDono? ' ('+semDono+' ainda sem comprador lançado)':'');
   if(fora) msg += ' · '+fora+' fora por já terem ganhado (mesmo comprador)';
   _scStatus(msg);
 }
@@ -1512,7 +1514,7 @@ function sortearCartela(){
     serie.sorteada = true;
     lastCartela = serie;
 
-    document.getElementById('resNumero').textContent = 'Série ' + n;
+    document.getElementById('resNumero').textContent = 'Grupo ' + n;
     document.getElementById('resNome').textContent   = serie.comprador || 'Sem comprador lançado';
     document.getElementById('resInfo').textContent   = (serie.telefone ? serie.telefone + ' · ' : '') + 'Cartelas ' + serie.cartelas.join(' · ');
     document.getElementById('cartelaResult').classList.add('show');
@@ -1520,7 +1522,7 @@ function sortearCartela(){
     _sc.historico.unshift({ serie:n, comprador:serie.comprador, telefone:serie.telefone, hora:new Date().toLocaleTimeString('pt-BR') });
     _scRenderHistorico();
     _scRecalcular();
-    fb('fbCartela','ok','Série '+n+' sorteada. Registrando o ganhador…');
+    fb('fbCartela','ok','Grupo '+n+' sorteado. Registrando o ganhador…');
     registrarSorteio(serie);
   });
 }
@@ -1588,18 +1590,18 @@ function registrarSorteio(serie){
       + '&telefone=' + encodeURIComponent(serie.telefone || '')
       + '&premio=' + encodeURIComponent(premio), function(err, data){
     if(err || !data || !data.sucesso){
-      fb('fbCartela','warn','Série '+serie.serie+' sorteada, mas o registro NÃO foi salvo (conexão). Anote o ganhador.');
+      fb('fbCartela','warn','Grupo '+serie.serie+' sorteado, mas o registro NÃO foi salvo (conexão). Anote o ganhador.');
       return;
     }
-    fb('fbCartela','ok','Série '+serie.serie+' sorteada e registrada!');
+    fb('fbCartela','ok','Grupo '+serie.serie+' sorteado e registrado!');
   });
 }
 
 function enviarCartelaTelao(){
-  if(!lastCartela){ fb('fbCartela','warn','Sorteie uma série primeiro.'); return; }
+  if(!lastCartela){ fb('fbCartela','warn','Sorteie um grupo primeiro.'); return; }
   const cartelaPayload = {
     id: lastCartela.serie, nome: lastCartela.comprador,
-    rotulo: '🎉 Série Sorteada!', sub: 'Cartelas ' + lastCartela.cartelas.join(' · ')
+    rotulo: '🎉 Grupo Sorteado!', sub: 'Cartelas ' + lastCartela.cartelas.join(' · ')
   };
   enviarCanal('sorteio_cartela', { cartela: cartelaPayload, duracao:20000 });
   fb('fbCartela','ok','Enviado para o telão por 20 segundos.');
@@ -1617,7 +1619,7 @@ function ocultarCartelaTelao(){
    botão "Resetar" da aba de pedras, que já avisa painel + verificador
    + datashow. */
 function confirmarResetSorteios(){
-  if(!confirm('Resetar TODOS os sorteios de séries? Todas as séries voltam a concorrer. Isso NÃO afeta os números já sorteados. Esta ação não pode ser desfeita.')) return;
+  if(!confirm('Resetar TODOS os sorteios de grupos? Todos os grupos voltam a concorrer. Isso NÃO afeta os números já sorteados. Esta ação não pode ser desfeita.')) return;
   if(!scriptUrl){ fb('fbCartela','err','Configure o Apps Script.'); return; }
   const url = scriptUrl + '?acao=resetarSorteios';
   _scJsonp(url, function(err, data){
@@ -1645,7 +1647,7 @@ function _scRenderHistorico(){
   }
   el.innerHTML = _sc.historico.map(h=>`
     <tr>
-      <td style="font-size:16px;font-weight:900;color:#fbbf24;padding:6px 10px">Série ${h.serie}</td>
+      <td style="font-size:16px;font-weight:900;color:#fbbf24;padding:6px 10px">Grupo ${h.serie}</td>
       <td style="color:#e5e5e5;padding:6px 10px">${h.comprador||'—'}${h.premio?' <span style="color:#fbbf24">· 🎁 '+String(h.premio).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))+'</span>':''}</td>
       <td style="color:#888;padding:6px 10px">${h.telefone||'—'}</td>
       <td style="color:#555;padding:6px 10px">${h.hora}</td>
@@ -1754,7 +1756,7 @@ async function testarPlanilha(){
    INIT AUTH
 ══════════════════════════════════════════════════════════ */
 /* Versão do arquivo e do Apps Script (a ação desconhecida responde só { versao }) */
-const FRONT_VERSION = '1.24'; /* versão deste painel.html — atualizar a cada mudança */
+const FRONT_VERSION = '1.25'; /* versão deste painel.html — atualizar a cada mudança */
 (function(){
   _scJsonp(SCRIPT_PATROC + '?acao=_ping', function(err, data){
     const el = document.getElementById('verInfo');

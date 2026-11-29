@@ -14,7 +14,7 @@
   }
   function soDigitos(t) { return String(t == null ? '' : t).replace(/\D/g, ''); }
 
-  function rotuloFase(f) { return f === 'cheia' ? 'Cartela cheia' : f === 'sorteio' ? 'Sorteio de série' : 'Quina'; }
+  function rotuloFase(f) { return f === 'cheia' ? 'Cartela cheia' : f === 'sorteio' ? 'Sorteio de grupo' : 'Quina'; }
   function classe(f) { return f === 'cheia' ? 'cheia' : f === 'sorteio' ? 'sorteio' : 'quina'; }
 
   /* opcoes: { fase: 'todos'|'quina'|'cheia'|'sorteio', rodada: 0..4, busca: texto } */
@@ -41,8 +41,8 @@
   }
 
   function tituloApresentacao(fase, rodada) {
-    var base = fase === 'quina' ? 'Quinas' : fase === 'cheia' ? 'Cartelas cheias' : fase === 'sorteio' ? 'Sorteio de séries' : 'Ganhadores';
-    return base + (rodada ? ' — ' + rodada + 'ª rodada' : '');
+    var base = fase === 'quina' ? 'Quinas' : fase === 'cheia' ? 'Cartelas cheias' : fase === 'sorteio' ? 'Sorteio de grupos' : 'Ganhadores';
+    return base + (rodada ? ' — Série ' + ('ABCD'.charAt(rodada - 1) || rodada) : '');
   }
 
   function celulaCsv(v) {
@@ -52,9 +52,9 @@
     return '"' + s.replace(/"/g, '""') + '"';
   }
   function paraCsv(lista) {
-    var cab = ['Data e hora', 'Tipo', 'Padrão', 'Rodada', 'Série', 'Cartela(s)', 'Ganhador', 'Telefone', 'Prêmio'];
+    var cab = ['Data e hora', 'Tipo', 'Padrão', 'Série', 'Grupo', 'Cartela(s)', 'Ganhador', 'Telefone', 'Prêmio'];
     var linhas = [cab].concat(lista.map(function (g) {
-      return [g.dataHora, rotuloFase(g.fase), g.padrao, g.rodada || '', g.serie || '', g.cartela, g.comprador, g.telefone, g.premio];
+      return [g.dataHora, rotuloFase(g.fase), g.padrao, g.rodada ? ('ABCD'.charAt(g.rodada - 1) || g.rodada) : '', g.serie || '', g.cartela, g.comprador, g.telefone, g.premio];
     }));
     return linhas.map(function (l) { return l.map(celulaCsv).join(';'); }).join('\r\n');
   }

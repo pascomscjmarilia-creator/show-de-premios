@@ -145,7 +145,7 @@ test('cadastrarPorQR: segunda tentativa na mesma série é recusada e não muda 
   const antes = JSON.stringify(cartelas.m);
   const r = chamar('cadastrarPorQR', cad(c[2], { nome: 'Outra Pessoa', telefone: '14911112222' }));
   assert.strictEqual(r.sucesso, false);
-  assert.match(r.dados.mensagem, /já foi cadastrada/);
+  assert.match(r.dados.mensagem, /já foi cadastrado/);
   assert.strictEqual(JSON.stringify(cartelas.m), antes);
 });
 
@@ -253,4 +253,37 @@ test('um código já existente nunca é trocado ao gerar mais séries', () => {
   chamar('cadastrarSeriesEmLote', { quantidade: 2 }, 'equipe');
   const depois = codigos();
   Object.keys(antes).forEach(s => assert.strictEqual(depois[s], antes[s], 'série ' + s));
+});
+
+test('caderno A–D: as 4 séries de cada grupo novo têm a mesma grade; grupos diferentes não repetem', () => {
+  const { chamar, cartelas } = montar();
+  chamar('cadastrarSeriesEmLote', { quantidade: 30 }, 'equipe');
+  const cs = col(cartelas, 'serie'), cp = col(cartelas, 'posicao'), cg = col(cartelas, 'grade_json'), cn = col(cartelas, 'numeros_json');
+  const grupos = {};
+  cartelas.m.slice(1).filter(l => l[cs] >= 7).forEach(l => { (grupos[l[cs]] = grupos[l[cs]] || []).push(l); });
+  assert.strictEqual(Object.keys(grupos).length, 30);
+  const numerosDosGrupos = new Set();
+  Object.values(grupos).forEach(ls => {
+    assert.deepStrictEqual(ls.map(l => l[cp]).sort(), [1, 2, 3, 4]);
+    assert.strictEqual(new Set(ls.map(l => l[cg])).size, 1, 'mesma grade nas séries A–D');
+    numerosDosGrupos.add(ls[0][cn]);
+  });
+  assert.strictEqual(numerosDosGrupos.size, 30, 'nenhum grupo repete a grade de outro');
+});
+
+test('dados do evento: leitura pública com padrão; só a equipe grava; chaves desconhecidas são ignoradas', () => {
+  const { chamar, abas } = montar();
+  const r0 = chamar('lerEvento');
+  assert.strictEqual(r0.sucesso, true);
+  assert.strictEqual(r0.dados.evento.premioD, 'R$ 5.000,00');
+  assert.strictEqual(chamar('salvarEvento', { data: '21/06/2027' }).sucesso, false, 'sem login não grava');
+  assert.strictEqual(chamar('salvarEvento', { data: '21/06/2027' }, 'vend').dados.perfilRestrito, true, 'vendedor não grava');
+  const r = chamar('salvarEvento', { data: '21/06/2027', premioB: 'R$ 1.000,00', invasor: 'x' }, 'equipe');
+  assert.strictEqual(r.sucesso, true);
+  assert.ok(abas.Evento, 'aba criada');
+  const e = chamar('lerEvento').dados.evento;
+  assert.strictEqual(e.data, '21/06/2027');
+  assert.strictEqual(e.premioB, 'R$ 1.000,00');
+  assert.strictEqual(e.premioA, 'R$ 500,00');
+  assert.strictEqual(e.invasor, undefined);
 });

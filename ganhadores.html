@@ -76,20 +76,20 @@
     <div class="metrica"><div class="n" id="m-total">0</div><div class="l">Ganhadores</div></div>
     <div class="metrica"><div class="n" id="m-quina">0</div><div class="l">Quinas</div></div>
     <div class="metrica"><div class="n" id="m-cheia">0</div><div class="l">Cartelas cheias</div></div>
-    <div class="metrica"><div class="n" id="m-sorteio">0</div><div class="l">Séries sorteadas</div></div>
+    <div class="metrica"><div class="n" id="m-sorteio">0</div><div class="l">Grupos sorteados</div></div>
   </div>
 
   <div class="barra">
-    <input type="search" id="busca" placeholder="🔍 Buscar nome, série, cartela, telefone ou prêmio" oninput="desenhar()">
+    <input type="search" id="busca" placeholder="🔍 Buscar nome, grupo, cartela, telefone ou prêmio" oninput="desenhar()">
     <select id="fRodada" onchange="desenhar()" title="Rodada">
       <option value="0">Todas as rodadas</option>
-      <option value="1">1ª rodada</option><option value="2">2ª rodada</option>
-      <option value="3">3ª rodada</option><option value="4">4ª rodada</option>
+      <option value="1">Série A</option><option value="2">Série B</option>
+      <option value="3">Série C</option><option value="4">Série D</option>
     </select>
     <button class="chip on" data-f="todos"   onclick="filtrar(this)">Todos</button>
     <button class="chip"    data-f="quina"   onclick="filtrar(this)">Quina</button>
     <button class="chip"    data-f="cheia"   onclick="filtrar(this)">Cartela cheia</button>
-    <button class="chip"    data-f="sorteio" onclick="filtrar(this)">Sorteio de série</button>
+    <button class="chip"    data-f="sorteio" onclick="filtrar(this)">Sorteio de grupo</button>
   </div>
   <div class="barra">
     <button class="btn" onclick="abrirApresentacao()">📺 Apresentar em tela cheia</button>
@@ -99,7 +99,7 @@
 
   <div class="tabela-wrap">
     <table>
-      <thead><tr><th>Data e hora</th><th>Tipo</th><th>Rodada</th><th>Série</th><th>Cartela(s)</th><th>Ganhador</th><th>Telefone</th><th>Prêmio</th></tr></thead>
+      <thead><tr><th>Data e hora</th><th>Tipo</th><th>Série</th><th>Grupo</th><th>Cartela(s)</th><th>Ganhador</th><th>Telefone</th><th>Prêmio</th></tr></thead>
       <tbody id="corpo"><tr><td colspan="8" class="mudo">Carregando…</td></tr></tbody>
     </table>
   </div>
@@ -116,7 +116,7 @@
 <script src="ganhadores-lib.js"></script>
 <script>
 var API = Acesso.authUrl;
-var FRONT_VERSION = '1.3'; // versão deste arquivo ganhadores.html — atualizar a cada mudança
+var FRONT_VERSION = '1.4'; // versão deste arquivo ganhadores.html — atualizar a cada mudança
 var todos = [];
 var filtro = 'todos';
 var timerApres = null;
@@ -178,7 +178,7 @@ function desenhar() {
     return '<tr><td>' + esc(g.dataHora) + '</td>'
       + '<td><span class="tag t-' + esc(Ganhadores.classe(g.fase)) + '">' + esc(Ganhadores.rotuloFase(g.fase)) + '</span>'
       + (g.padrao ? '<div class="mudo">' + esc(g.padrao) + '</div>' : '') + '</td>'
-      + '<td class="dest">' + (g.rodada ? g.rodada + 'ª' : '<span class="mudo">—</span>') + '</td>'
+      + '<td class="dest">' + (g.rodada ? ('ABCD'.charAt(g.rodada - 1) || g.rodada) : '<span class="mudo">—</span>') + '</td>'
       + '<td class="dest">' + (g.serie || '<span class="mudo">—</span>') + '</td>'
       + '<td class="dest">' + esc(g.cartela) + '</td>'
       + '<td><b>' + esc(g.comprador || 'Sem comprador lançado') + '</b></td>'
@@ -193,8 +193,8 @@ function desenharApresentacao() {
   var lista = visiveis();
   $('apresTitulo').textContent = '🏆 ' + Ganhadores.tituloApresentacao(filtro, Number($('fRodada').value) || 0);
   $('apresLista').innerHTML = lista.length ? lista.map(function(g) {
-    var pills = (g.rodada ? '<div class="pill"><small>Rodada</small>' + esc(g.rodada) + 'ª</div>' : '')
-      + (g.serie ? '<div class="pill"><small>Série</small>' + esc(g.serie) + '</div>' : '')
+    var pills = (g.rodada ? '<div class="pill"><small>Série</small>' + esc('ABCD'.charAt(g.rodada - 1) || g.rodada) + '</div>' : '')
+      + (g.serie ? '<div class="pill"><small>Grupo</small>' + esc(g.serie) + '</div>' : '')
       + (g.cartela ? '<div class="pill cart"><small>Cartela</small>' + esc(g.cartela) + '</div>' : '');
     return '<div class="gcard"><div class="tipo">' + esc(Ganhadores.rotuloFase(g.fase)) + (g.padrao ? ' · ' + esc(g.padrao) : '') + '</div>'
       + '<div class="pills">' + pills + '</div>'
