@@ -1,3 +1,41 @@
+/**
+ * Show de Prêmios — Apps Script ÚNICO (planilha "Patrocinadores_Show_de_Premio").
+ * Atende: painel, cadastro, verificador, datashow e patrocinadores.
+ * Substitui o script antigo (cartelas, patrocinadores) e o videos.gs.
+ * Convive com o Auth.gs (login): este arquivo tem o único doGet e chama handleRequest() do Auth.gs.
+ *
+ * Como publicar:
+ *  1. Abra a planilha → Extensões → Apps Script → apague o código que estiver lá e cole este arquivo.
+ *  2. Implantar → Nova implantação → App da Web
+ *     Executar como: Eu · Quem tem acesso: Qualquer pessoa.
+ *  3. Copie a URL terminada em /exec e envie para atualizar as telas.
+ *  4. Ao editar depois: Implantar → Gerenciar implantações → Editar → Nova versão (a URL não muda).
+ *
+ * Abas usadas (os cabeçalhos são lidos pelo nome, a ordem das colunas não importa):
+ *   Cartelas:        id_cartela, comprador_nome, comprador_telefone, paga, data_venda,
+ *                    numeros_json, grade_json, data_cadastro, sorteada
+ *   Lista_Patrocinio: Número, Nome do Patrocinador, Telefone, Link, Mensagem, Ativo
+ *   Videos:          id, titulo, url_youtube, ativo
+ */
+/* Mude a VERSAO a cada edição. Ela aparece no cadastro, no verificador e no painel
+ * ("API: ..."), então dá para conferir se a nova versão foi mesmo publicada.
+ * Changelog:
+ *   2.10.0 (2026-11-29) — caderno A–D: cada GRUPO (coluna serie) tem 4 séries A, B, C e D (posicao 1–4) com a MESMA grade; gerar em lote cria uma grade por grupo (sem repetir entre grupos). Dados do evento (data, local, preço, prêmios de cada série) na aba "Evento": lerEvento (pública) e salvarEvento (equipe). Mensagens falam em "grupo".
+ *   2.9.0 (2026-11-01) — cadastro pelo comprador via QR Code: cada série tem um código secreto (coluna codigo_qr); listarCodigosQR (equipe) entrega os códigos; consultarSerieQR e cadastrarPorQR são PÚBLICAS e só funcionam com o código certo da série. Nunca sobrescrevem venda; entram como "a receber".
+ *   2.8.0 (2026-11-01) — perfil de vendedor: CPFs listados na aba "Vendedores" só podem consultar série, vender, ver as próprias vendas e desfazer a última venda (desfazerVenda); as demais ações são recusadas. Nova ação meuPerfil.
+ *   2.7.0 (2026-11-01) — painel do vendedor: situacaoSeries (livre/vendida, sem dados pessoais), venderSerie (recusa série já vendida, valida celular, grava log na aba Vendas_log) e minhasVendas.
+ *   2.6.0 (2026-10-29) — ganhadores: o sorteio de séries também é registrado (fase "sorteio", com prêmio) e listarGanhadores alimenta a tela ganhadores.html.
+ *   2.5.0 (2026-10-29) — sorteio por série: marcarSerieSorteada (marca as 4 cartelas) e "sorteada" na lista de séries.
+ *   2.4.0 (2026-10-29) — vendas por série: listar (uma linha por série), vender várias séries de uma vez,
+ *                        liberar série, coluna vendedor.
+ *   2.3.0 (2026-10-28) — registro de ganhadores por rodada e fase (aba "Ganhadores", criada sozinha).
+ *   2.2.0 (2026-10-28) — séries: folha com 4 cartelas (colunas serie/posicao); vender por série,
+ *                        gerar séries em lote, organizar cartelas existentes, listar para impressão.
+ *   2.1.1 (2026-10-28) — ação pública "_info": nome da planilha ligada e nº de linhas por aba (sem dados).
+ *   2.1.0 (2026-10-28) — token de acesso (assinado) para ações que gravam ou mostram dados
+ *                        pessoais. Desligado por padrão: ligue EXIGIR_TOKEN depois de testar.
+ *   2.0.1 (2026-10-26) — doGet único: repassa ?action= (login) para o Auth.gs.
+ *   2.0.0 (2026-10-26) — script único na planilha nova: cartelas, patrocinadores e vídeos. */
 var VERSAO = '2.10.0 (29/11/2026)';
 
 /* ── Proteção de acesso ───────────────────────────────────────────────
