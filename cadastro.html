@@ -176,19 +176,6 @@
         <div class="criar-resultado" id="criarResultado"></div>
 
         <div style="border-top:1px dashed var(--cinza-borda); margin-top:16px; padding-top:14px">
-          <div style="font-size:12px; font-weight:600; color:var(--verde-escuro); text-transform:uppercase; letter-spacing:.05em; margin-bottom:10px">📦 Gerar cartelas em lote</div>
-          <div class="form-row" style="grid-template-columns: 1fr auto; align-items:end">
-            <div class="form-group">
-              <label>Quantidade de cartelas</label>
-              <input type="number" id="loteQtd" min="1" max="20000" value="100">
-            </div>
-            <button class="btn-buscar" id="btnLote" onclick="gerarLote()" style="height:38px">Gerar lote</button>
-          </div>
-          <div style="font-size:11px; color:var(--texto-sec); margin-top:6px">O Apps Script gera e salva todas de uma vez (uma única escrita na planilha).</div>
-          <div class="criar-resultado" id="loteResultado"></div>
-        </div>
-
-        <div style="border-top:1px dashed var(--cinza-borda); margin-top:16px; padding-top:14px">
           <div style="font-size:12px; font-weight:600; color:var(--verde-escuro); text-transform:uppercase; letter-spacing:.05em; margin-bottom:10px">📄 Gerar cartelas em lote (Séries A–D, Nº a partir de 1000)</div>
           <div class="form-row" style="grid-template-columns: 1fr auto; align-items:end">
             <div class="form-group">
@@ -201,19 +188,6 @@
           <div class="criar-resultado" id="serieLoteResultado"></div>
         </div>
 
-        <div style="border-top:1px dashed var(--cinza-borda); margin-top:16px; padding-top:14px">
-          <div style="font-size:12px; font-weight:600; color:var(--verde-escuro); text-transform:uppercase; letter-spacing:.05em; margin-bottom:10px">🔁 Reformar a aba Cartelas para o modelo do caderno</div>
-          <div style="font-size:11px; color:var(--texto-sec); margin-bottom:8px">Deixa as Séries B, C e D de cada cartela com os mesmos números da Série A e renumera as cartelas a partir do Nº 1000, na ordem atual. Comprador, pagamento, vendedor e QR Code de cada uma são mantidos. Primeiro mostra o que vai mudar e pede confirmação.</div>
-          <button class="btn-secondary" style="margin-top:0" onclick="reformarCartelas()">Reformar cartelas…</button>
-          <div class="criar-resultado" id="reformaResultado"></div>
-        </div>
-
-        <div style="border-top:1px dashed var(--cinza-borda); margin-top:16px; padding-top:14px">
-          <div style="font-size:12px; font-weight:600; color:var(--verde-escuro); text-transform:uppercase; letter-spacing:.05em; margin-bottom:10px">🗂️ Modelo antigo: juntar cartelas existentes (números diferentes em A–D)</div>
-          <div style="font-size:11px; color:var(--texto-sec); margin-bottom:8px">Só para cartelas antigas, já impressas: agrupa as que ainda não têm número em blocos de 4 (cada série com números próprios), em ordem de número (10001–10004 = série 1, e assim por diante). Sobras ficam sem série. Primeiro mostra o que vai acontecer.</div>
-          <button class="btn-secondary" style="margin-top:0" onclick="organizarSeries()">Juntar cartelas antigas…</button>
-          <div class="criar-resultado" id="organizarResultado"></div>
-        </div>
       </div>
     </div>
 
@@ -346,7 +320,7 @@
 <script src="acesso.js"></script>
 <script>
 var API = 'https://script.google.com/macros/s/AKfycbxi282C_QHoo5Xm7bqinACTWwzNh9x32aWikssVJ7REoIH1lnOSucgPHslkhHvf8PSP/exec';
-var FRONT_VERSION = '1.14'; // versão deste arquivo cadastro.html — atualizar a cada mudança
+var FRONT_VERSION = '1.15'; // versão deste arquivo cadastro.html — atualizar a cada mudança
 
 var cartelaAtual  = null;
 var historicoSessao = [];
@@ -753,33 +727,6 @@ function salvarCartelaNova() {
    vez (uma única escrita na planilha) — evita fazer N
    requisições separadas pela tela.
 ══════════════════════════════════════════════════════ */
-function gerarLote() {
-  var qtd = parseInt(document.getElementById('loteQtd').value, 10);
-  if (!qtd || qtd < 1) { toast('Informe uma quantidade válida', true); return; }
-  if (qtd > 20000) { toast('Máximo de 20.000 por lote', true); return; }
-
-  if (!confirm('Gerar e salvar ' + qtd + ' cartelas novas na planilha agora?')) return;
-
-  var res = document.getElementById('loteResultado');
-  res.className = 'criar-resultado show';
-  res.textContent = '⏳ Gerando ' + qtd + ' cartelas... isso pode levar alguns segundos.';
-
-  var btn = document.getElementById('btnLote');
-  btn.disabled = true;
-
-  jsonp(API + '?acao=cadastrarCartelasEmLote&quantidade=' + qtd, function(err, data) {
-    btn.disabled = false;
-    if (err || !data || !data.sucesso) {
-      res.textContent = '❌ Erro: ' + ((data && data.dados && data.dados.mensagem) || (err && err.message) || 'desconhecido');
-      toast('Erro ao gerar lote', true);
-      return;
-    }
-    var d = data.dados;
-    res.textContent = '✅ ' + d.total + ' cartelas criadas (de #' + d.primeiroId + ' a #' + d.ultimoId + ').';
-    toast('✅ ' + d.total + ' cartelas geradas com sucesso!');
-    carregarEstatisticas();
-  });
-}
 
 /* ══════════════════════════════════════════════════════
    SÉRIES — uma folha impressa com 4 cartelas
@@ -804,67 +751,13 @@ function gerarSeriesLote() {
       return;
     }
     var d = data.dados;
-    res.textContent = '✅ ' + d.totalSeries + ' cartelas criadas (Nº ' + d.primeiraSerie + ' a ' + d.ultimaSerie + ').' + (d.qrGerados ? ' O QR Code de cada série já foi gerado: imprima em Folhas de Série.' : '');
+    res.textContent = '✅ ' + d.totalSeries + ' cartelas criadas (Nº ' + d.primeiraSerie + ' a ' + d.ultimaSerie + ').' + (d.qrGerados ? ' O QR Code de cada uma já foi gerado: imprima em Cadernos para imprimir.' : '');
     toast('✅ ' + d.totalSeries + ' cartelas geradas!');
     carregarEstatisticas();
   });
 }
 
-function organizarSeries() {
-  var res = document.getElementById('organizarResultado');
-  res.className = 'criar-resultado show';
-  res.textContent = '⏳ Verificando…';
-  jsonp(API + '?acao=organizarSeries', function(err, data) {
-    if (err || !data || !data.sucesso) {
-      res.textContent = '❌ Erro: ' + ((data && data.dados && data.dados.mensagem) || (err && err.message) || 'desconhecido');
-      return;
-    }
-    var d = data.dados;
-    if (!d.series) { res.textContent = 'Nada a organizar: ' + (d.cartelasSemSerie ? d.cartelasSemSerie + ' cartela(s) sem série, menos de 4.' : 'todas as cartelas já têm série.'); return; }
-    var msg = 'Vai criar ' + d.series + ' séries (de ' + d.primeiraSerie + ' a ' + d.ultimaSerie + '), com 4 cartelas cada, em ordem de número.\n'
-            + (d.cartelasSemSerie ? d.cartelasSemSerie + ' cartela(s) ficam sem série.\n' : '') + '\nConfirmar e gravar na planilha?';
-    if (!confirm(msg)) { res.textContent = 'Cancelado. Nada foi alterado.'; return; }
-    res.textContent = '⏳ Gravando…';
-    jsonp(API + '?acao=organizarSeries&confirmar=sim', function(err2, data2) {
-      if (err2 || !data2 || !data2.sucesso) {
-        res.textContent = '❌ Erro: ' + ((data2 && data2.dados && data2.dados.mensagem) || (err2 && err2.message) || 'desconhecido');
-        return;
-      }
-      var r = data2.dados;
-      res.textContent = '✅ ' + r.series + ' séries criadas (de ' + r.primeiraSerie + ' a ' + r.ultimaSerie + ')' + (r.cartelasSemSerie ? '; ' + r.cartelasSemSerie + ' cartela(s) sem série.' : '.') + (r.qrGerados ? ' O QR Code de cada série já foi gerado: imprima em Folhas de Série.' : '');
-      toast('✅ Cartelas organizadas em séries!');
-    });
-  });
-}
 
-/* Reforma da aba Cartelas: simula, mostra o resumo e só grava com confirmação */
-function reformarCartelas() {
-  var res = document.getElementById('reformaResultado');
-  res.className = 'criar-resultado show';
-  res.textContent = '⏳ Verificando a planilha…';
-  var erro = function(e, dt) { return (dt && dt.dados && dt.dados.mensagem) || (e && e.message) || 'desconhecido'; };
-  jsonp(API + '?acao=reformarCartelas', function(err, data) {
-    if (err || !data || !data.sucesso) { res.textContent = '❌ Erro: ' + erro(err, data) + (data && data.dados && /Ação/.test(data.dados.mensagem || '') ? ' (publique o backend 2.11.0)' : ''); return; }
-    var d = data.dados;
-    if (!d.total) { res.textContent = 'Nada a reformar: nenhuma cartela numerada na planilha.'; return; }
-    var msg = 'Reformar a aba Cartelas?\n\n'
-      + '• ' + d.total + ' cartelas (hoje Nº ' + d.deAntigo + ' a ' + d.ateAntigo + ') passam a ser Nº ' + d.primeiraNova + ' a ' + d.ultimaNova + '.\n'
-      + '• ' + d.comNumerosDiferentes + ' delas têm números diferentes entre as séries: B, C e D vão receber os números da Série A.\n'
-      + (d.vendidas ? '• ' + d.vendidas + (d.vendidas === 1 ? ' já tem' : ' já têm') + ' comprador: o comprador continua, mas o Nº e os números mudam (avise quem já tem a folha antiga).\n' : '')
-      + (d.incompletas && d.incompletas.length ? '• Com menos ou mais de 4 séries: ' + d.incompletas.join(', ') + '.\n' : '')
-      + (d.semNumero ? '• ' + d.semNumero + ' linha(s) sem número ficam como estão.\n' : '')
-      + '\nOs QR Codes e folhas impressas antes desta reforma deixam de valer. Confirmar e gravar na planilha?';
-    if (!confirm(msg)) { res.textContent = 'Cancelado. Nada foi alterado.'; return; }
-    res.textContent = '⏳ Gravando…';
-    jsonp(API + '?acao=reformarCartelas&confirmar=sim', function(err2, data2) {
-      if (err2 || !data2 || !data2.sucesso) { res.textContent = '❌ Erro: ' + erro(err2, data2); return; }
-      var r = data2.dados;
-      res.textContent = '✅ Pronto: ' + r.total + ' cartelas, agora Nº ' + r.primeiraNova + ' a ' + r.ultimaNova + ', com as Séries A, B, C e D iguais. Imprima em "Cadernos para imprimir".';
-      toast('✅ Aba Cartelas reformada!');
-      carregarEstatisticas();
-    });
-  });
-}
 
 /* ── INIT ── */
 Acesso.exigirLogin();
