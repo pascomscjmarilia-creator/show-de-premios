@@ -320,7 +320,7 @@
 <script src="acesso.js"></script>
 <script>
 var API = 'https://script.google.com/macros/s/AKfycbxi282C_QHoo5Xm7bqinACTWwzNh9x32aWikssVJ7REoIH1lnOSucgPHslkhHvf8PSP/exec';
-var FRONT_VERSION = '1.16'; // versão deste arquivo cadastro.html — atualizar a cada mudança
+var FRONT_VERSION = '1.17'; // versão deste arquivo cadastro.html — atualizar a cada mudança
 
 var cartelaAtual  = null;
 var historicoSessao = [];
@@ -477,20 +477,14 @@ function limparBusca() {
 
 /* ── ESTATÍSTICAS ── */
 function carregarEstatisticas() {
-  jsonp(API + '?acao=listarCartelas&pagina=1&limite=1', function(err, data) {
-    if (err || !data || !data.sucesso) return;
-    var d = data.dados;
-    /* o total certo (por Nº) sai da contagem completa abaixo */
-    document.getElementById('statTotal').textContent = '…';
-    document.getElementById('barraFill').style.width = '0%';
-  });
-  /* Busca stats completas */
+  /* "…" enquanto conta; o total certo (por Nº) sai da contagem completa. Uma consulta só: não há corrida entre respostas. */
+  document.getElementById('statTotal').textContent = '…';
   _carregarStatsCompletas(1, { porNumero: {} });
 }
 
 function _carregarStatsCompletas(pagina, acc) {
   jsonp(API + '?acao=listarCartelas&pagina=' + pagina + '&limite=500', function(err, data) {
-    if (err || !data || !data.sucesso) return;
+    if (err || !data || !data.sucesso) { document.getElementById('statTotal').textContent = '—'; return; }
     var d = data.dados;
     var lote = d.cartelas || [];
     /* 1 cartela = 1 Nº (as 4 séries juntas); linha sem Nº conta sozinha */
