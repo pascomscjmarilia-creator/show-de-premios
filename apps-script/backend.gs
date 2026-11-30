@@ -20,6 +20,7 @@
 /* Mude a VERSAO a cada edição. Ela aparece no cadastro, no verificador e no painel
  * ("API: ..."), então dá para conferir se a nova versão foi mesmo publicada.
  * Changelog:
+ *   2.12.0 (2026-11-29) — QR Code só na Série A: o código secreto de cada cartela Nº fica apenas na linha da Série A (posicao 1); as linhas B, C e D ficam com codigo_qr vazio. Planilhas antigas (código nas 4 linhas) continuam valendo e são acertadas sozinhas.
  *   2.11.0 (2026-11-29) — modelo do caderno: o número vendido é a CARTELA Nº (coluna serie), com Séries A–D (posicao 1–4) de números iguais. Numeração começa em 1000 (NUMERO_INICIAL). Ação reformarCartelas (equipe): simula e, com confirmar=sim, copia a grade da Série A para B, C e D de cada cartela e renumera a partir de 1000, mantendo compradores e códigos do QR. Mensagens falam em "cartela".
  *   2.10.0 (2026-11-29) — caderno A–D: cada GRUPO (coluna serie) tem 4 séries A, B, C e D (posicao 1–4) com a MESMA grade; gerar em lote cria uma grade por grupo (sem repetir entre grupos). Dados do evento (data, local, preço, prêmios de cada série) na aba "Evento": lerEvento (pública) e salvarEvento (equipe). Mensagens falam em "grupo".
  *   2.9.0 (2026-11-01) — cadastro pelo comprador via QR Code: cada série tem um código secreto (coluna codigo_qr); listarCodigosQR (equipe) entrega os códigos; consultarSerieQR e cadastrarPorQR são PÚBLICAS e só funcionam com o código certo da série. Nunca sobrescrevem venda; entram como "a receber".
@@ -37,7 +38,7 @@
  *                        pessoais. Desligado por padrão: ligue EXIGIR_TOKEN depois de testar.
  *   2.0.1 (2026-10-26) — doGet único: repassa ?action= (login) para o Auth.gs.
  *   2.0.0 (2026-10-26) — script único na planilha nova: cartelas, patrocinadores e vídeos. */
-var VERSAO = '2.11.0 (29/11/2026)';
+var VERSAO = '2.12.0 (29/11/2026)';
 
 /* ── Proteção de acesso ───────────────────────────────────────────────
  * false = tudo aberto como antes (modo de transição).
@@ -978,8 +979,15 @@ function desfazerVenda_(p) {
 }
 
 /* ───────────── cadastro pelo comprador (QR Code) ─────────────
- * Cada série ganha um código secreto de 12 caracteres (coluna codigo_qr, igual nas 4 cartelas). O QR Code
+ * Cada cartela Nº ganha um código secreto de 12 caracteres (coluna codigo_qr, só na linha da Série A). O QR Code
  * impresso na folha leva a comprador.html?s=<série>&c=<código>. Sem o código certo, nada funciona. */
+/* Linha da Série A (posicao 1) de uma cartela; sem ela, a primeira linha. É a única que guarda o código do QR. */
+function linhaSerieA_(d, idx) {
+  var cp = d.colunas.posicao;
+  for (var k = 0; k < idx.length; k++) if (cp !== undefined && Number(d.linhas[idx[k]][cp]) === 1) return idx[k];
+  return idx[0];
+}
+
 function novoCodigoQR_() {
   var u = '';
   try { u = String(Utilities.getUuid()).replace(/-/g, '').toLowerCase(); } catch (e) { u = ''; }
@@ -1031,11 +1039,16 @@ function codigosQR_(sh, listaPedida) {
     if (faltam.length) throw new Error('Cartela(s) não encontrada(s): ' + faltam.join(', ') + '.');
     var col = c.codigo_qr, novos = {}, saida = [], mudou = false;
     lista.forEach(function (s) {
-      var idx = mapa[s], cod = '';
+      var idx = mapa[s], a = linhaSerieA_(d, idx), cod = '';
+      var va = String(d.linhas[a][col] || '').trim();
+      if (codigoQRValido_(va)) cod = va;
       idx.forEach(function (i) { var v = String(d.linhas[i][col] || '').trim(); if (!cod && codigoQRValido_(v)) cod = v; });
       if (!cod) cod = novoCodigoQR_();
-      var todasTem = idx.every(function (i) { return String(d.linhas[i][col] || '').trim() === cod; });
-      if (!todasTem) { idx.forEach(function (i) { novos[i] = cod; }); mudou = true; }
+      /* o código fica só na Série A; B, C e D ficam vazias */
+      idx.forEach(function (i) {
+        var quer = i === a ? cod : '';
+        if (String(d.linhas[i][col] == null ? '' : d.linhas[i][col]).trim() !== quer) { novos[i] = quer; mudou = true; }
+      });
       saida.push({ serie: s, codigo: cod });
     });
     if (mudou) {
@@ -1061,7 +1074,7 @@ function serieDoQR_(p) {
   var mapa = linhasPorSerie_(d, [n]);
   var idx = mapa[n];
   if (!idx.length) throw new Error(invalido);
-  var ok = idx.every(function (i) { return igualConstante_(String(d.linhas[i][d.colunas.codigo_qr] || '').trim().toLowerCase(), cod); });
+  var ok = igualConstante_(String(d.linhas[linhaSerieA_(d, idx)][d.colunas.codigo_qr] || '').trim().toLowerCase(), cod);
   if (!ok) throw new Error(invalido);
   return { sh: sh, d: d, idx: idx, serie: n };
 }

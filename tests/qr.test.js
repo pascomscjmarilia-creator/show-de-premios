@@ -58,7 +58,7 @@ function montar(opcoes) {
 const col = (c, n) => c.m[0].indexOf(n);
 const cad = (cod, extra) => Object.assign({ serie: '2', codigo: cod, nome: 'Beatriz Lima', telefone: '14988887777', aceite: 'sim' }, extra || {});
 
-test('listarCodigosQR: cria um código por série, igual nas 4 cartelas, começando com letra, e é estável', () => {
+test('listarCodigosQR: cria um código por cartela, só na linha da Série A, começando com letra, e é estável', () => {
   const { chamar, codigos, cartelas } = montar();
   const a = codigos(), b = codigos();
   assert.deepStrictEqual(a, b, 'chamar de novo não pode mudar os códigos');
@@ -67,18 +67,18 @@ test('listarCodigosQR: cria um código por série, igual nas 4 cartelas, começa
   assert.strictEqual(new Set(lista).size, 6, 'códigos repetidos');
   lista.forEach(c => assert.match(c, /^[a-z][a-z0-9]{11}$/));
   const j = col(cartelas, 'codigo_qr');
-  for (let s = 1; s <= 6; s++) for (let k = 0; k < 4; k++) assert.strictEqual(cartelas.m[(s - 1) * 4 + k + 1][j], a[s]);
+  for (let s = 1; s <= 6; s++) for (let k = 0; k < 4; k++) assert.strictEqual(cartelas.m[(s - 1) * 4 + k + 1][j], k === 0 ? a[s] : '', 'só a Série A guarda o código');
   assert.strictEqual(cartelas.formatos[j + 1], '@', 'a coluna deve ser texto');
   assert.deepStrictEqual(Object.keys(JSON.parse(JSON.stringify(chamar('listarCodigosQR', { serie: '2-3' }, 'equipe').dados.series.map(s => s.serie)))), ['0', '1']);
 });
 
-test('listarCodigosQR: completa uma série com cartela sem código usando o código que já existe', () => {
+test('listarCodigosQR: planilha antiga com código nas 4 linhas ou só em B: o código é mantido e passa para a Série A', () => {
   const { chamar, codigos, cartelas } = montar();
   const a = codigos();
   const j = col(cartelas, 'codigo_qr');
-  cartelas.m[3][j] = ''; /* uma das 4 cartelas da série 1 ficou sem código */
+  cartelas.m[1][j] = ''; cartelas.m[2][j] = a[1]; cartelas.m[3][j] = a[1]; /* código fora da Série A */
   assert.strictEqual(chamar('listarCodigosQR', { serie: '1' }, 'equipe').dados.series[0].codigo, a[1]);
-  assert.strictEqual(cartelas.m[3][j], a[1]);
+  assert.deepStrictEqual([1, 2, 3, 4].map(r => cartelas.m[r][j]), [a[1], '', '', '']);
 });
 
 test('listarCodigosQR exige login e é bloqueado para o vendedor', () => {
@@ -224,7 +224,8 @@ test('gerar séries em lote: o código do QR já nasce com cada série nova', ()
   assert.deepStrictEqual([r.dados.primeiraSerie, r.dados.ultimaSerie], [1000, 1002]);
   const j = col(cartelas, 'codigo_qr');
   const porSerie = {};
-  cartelas.m.slice(1).forEach(l => { (porSerie[l[col(cartelas, 'serie')]] = porSerie[l[col(cartelas, 'serie')]] || new Set()).add(l[j]); });
+  cartelas.m.slice(1).filter(l => l[col(cartelas, 'posicao')] === 1).forEach(l => { (porSerie[l[col(cartelas, 'serie')]] = porSerie[l[col(cartelas, 'serie')]] || new Set()).add(l[j]); });
+  cartelas.m.slice(1).filter(l => l[col(cartelas, 'posicao')] !== 1).forEach(l => assert.strictEqual(l[j], '', 'B, C e D sem código'));
   [1000, 1001, 1002].forEach(s => { assert.strictEqual(porSerie[s].size, 1, 'série ' + s); assert.match([...porSerie[s]][0], /^[a-z][a-z0-9]{11}$/); });
   /* as séries antigas (1 a 6) também ganham código no mesmo passo */
   [1, 2, 3, 4, 5, 6].forEach(s => assert.match([...porSerie[s]][0], /^[a-z][a-z0-9]{11}$/));
@@ -242,7 +243,7 @@ test('organizar em séries: simular não grava; confirmar gera os códigos', () 
   assert.strictEqual(ok.dados.qrGerados, true);
   const j = col(cartelas, 'codigo_qr');
   const codigos = {};
-  cartelas.m.slice(1).forEach(l => { codigos[l[col(cartelas, 'serie')]] = l[j]; });
+  cartelas.m.slice(1).filter(l => l[col(cartelas, 'posicao')] === 1).forEach(l => { codigos[l[col(cartelas, 'serie')]] = l[j]; });
   assert.strictEqual(Object.keys(codigos).length, 8, 'séries 1 a 8');
   Object.values(codigos).forEach(c => assert.match(c, /^[a-z][a-z0-9]{11}$/));
 });
