@@ -20,6 +20,7 @@
 /* Mude a VERSAO a cada edição. Ela aparece no cadastro, no verificador e no painel
  * ("API: ..."), então dá para conferir se a nova versão foi mesmo publicada.
  * Changelog:
+ *   2.11.0 (2026-11-29) — modelo do caderno: o número vendido é a CARTELA Nº (coluna serie), com Séries A–D (posicao 1–4) de números iguais. Numeração começa em 1000 (NUMERO_INICIAL). Ação reformarCartelas (equipe): simula e, com confirmar=sim, copia a grade da Série A para B, C e D de cada cartela e renumera a partir de 1000, mantendo compradores e códigos do QR. Mensagens falam em "cartela".
  *   2.10.0 (2026-11-29) — caderno A–D: cada GRUPO (coluna serie) tem 4 séries A, B, C e D (posicao 1–4) com a MESMA grade; gerar em lote cria uma grade por grupo (sem repetir entre grupos). Dados do evento (data, local, preço, prêmios de cada série) na aba "Evento": lerEvento (pública) e salvarEvento (equipe). Mensagens falam em "grupo".
  *   2.9.0 (2026-11-01) — cadastro pelo comprador via QR Code: cada série tem um código secreto (coluna codigo_qr); listarCodigosQR (equipe) entrega os códigos; consultarSerieQR e cadastrarPorQR são PÚBLICAS e só funcionam com o código certo da série. Nunca sobrescrevem venda; entram como "a receber".
  *   2.8.0 (2026-11-01) — perfil de vendedor: CPFs listados na aba "Vendedores" só podem consultar série, vender, ver as próprias vendas e desfazer a última venda (desfazerVenda); as demais ações são recusadas. Nova ação meuPerfil.
@@ -36,7 +37,7 @@
  *                        pessoais. Desligado por padrão: ligue EXIGIR_TOKEN depois de testar.
  *   2.0.1 (2026-10-26) — doGet único: repassa ?action= (login) para o Auth.gs.
  *   2.0.0 (2026-10-26) — script único na planilha nova: cartelas, patrocinadores e vídeos. */
-var VERSAO = '2.10.0 (29/11/2026)';
+var VERSAO = '2.11.0 (29/11/2026)';
 
 /* ── Proteção de acesso ───────────────────────────────────────────────
  * false = tudo aberto como antes (modo de transição).
@@ -50,7 +51,7 @@ var PROTEGIDAS = {
   buscarSerie: 1, atualizarSerie: 1, cadastrarSeriesEmLote: 1, organizarSeries: 1, listarSeries: 1,
   registrarGanhador: 1, listarVendas: 1, liberarSerie: 1, marcarSerieSorteada: 1, listarGanhadores: 1,
   situacaoSeries: 1, venderSerie: 1, minhasVendas: 1, desfazerVenda: 1, meuPerfil: 1,
-  listarCodigosQR: 1, salvarEvento: 1
+  listarCodigosQR: 1, salvarEvento: 1, reformarCartelas: 1
 };
 /* Ações PÚBLICAS (sem login): consultarSerieQR e cadastrarPorQR. Ficam fora de PROTEGIDAS de propósito e dependem do código secreto da série. */
 /* Ações que um VENDEDOR (CPF listado na aba "Vendedores") pode usar. Todas as outras protegidas são recusadas para ele. */
@@ -117,6 +118,7 @@ function doGet(e) {
       case 'marcarSorteada':          out = ok(marcarSorteada_(p.id)); break;
       case 'resetarSorteios':         out = ok(resetarSorteios_()); break;
       case '_info':                   out = ok(info_()); break;
+      case 'reformarCartelas':        out = ok(reformarCartelas_(p)); break;
       case 'lerEvento':               out = ok(lerEvento_()); break;
       case 'salvarEvento':            out = ok(salvarEvento_(p)); break;
       case 'listarPatrocinios':       out = listarPatrocinios_(); break;
@@ -410,6 +412,7 @@ function cadastrarLote_(quantidade) {
  * Colunas "serie" e "posicao" (1 a 4) na aba Cartelas. Cada cartela mantém o próprio número.
  * A venda é feita pela série inteira; quina e cartela cheia continuam por cartela. */
 var CARTELAS_POR_SERIE = 4;
+var NUMERO_INICIAL = 1000; /* a primeira cartela (caderno) é a Nº 1000 */
 
 /* Grava nome, telefone, pagamento e data da venda numa linha da aba Cartelas. */
 function gravarVenda_(sh, linha, c, p) {
@@ -429,14 +432,14 @@ function garantirColunasSerie_(sh) {
 
 function exigirSerie_(d) {
   if (!('serie' in d.colunas) || !('posicao' in d.colunas)) {
-    throw new Error('A aba Cartelas ainda não tem grupos. Use "Gerar grupos" no Cadastro.');
+    throw new Error('A aba Cartelas ainda não tem cartelas numeradas. Use "Gerar cartelas" no Cadastro.');
   }
 }
 
 /* Cartelas de uma série, em ordem de posição. */
 function buscarSerie_(serie) {
   var n = Number(serie);
-  if (!n) throw new Error('Informe o número do grupo.');
+  if (!n) throw new Error('Informe o número da cartela.');
   var d = ler_(aba_(ABA_CARTELAS));
   exigirSerie_(d);
   var cs = d.colunas.serie;
@@ -444,7 +447,7 @@ function buscarSerie_(serie) {
     .filter(function (l) { return Number(l[cs]) === n; })
     .map(function (l) { return cartelaDeLinha_(d, l); })
     .sort(function (a, b) { return a.posicao - b.posicao; });
-  if (!cartelas.length) throw new Error('Grupo ' + n + ' não encontrado.');
+  if (!cartelas.length) throw new Error('Cartela ' + n + ' não encontrada.');
   var vendidas = cartelas.filter(function (c) { return c.comprador; }).length;
   return { serie: n, cartelas: cartelas, vendidas: vendidas, completa: cartelas.length === CARTELAS_POR_SERIE };
 }
@@ -470,10 +473,10 @@ function parseSeries_(txt) {
       var n = Number(parte);
       if (!vistos[n]) { vistos[n] = 1; out.push(n); }
     } else {
-      throw new Error('Grupo inválido: ' + parte);
+      throw new Error('Número de cartela inválido: ' + parte);
     }
   });
-  if (!out.length) throw new Error('Informe o número do grupo.');
+  if (!out.length) throw new Error('Informe o número da cartela.');
   return out;
 }
 
@@ -521,7 +524,7 @@ function atualizarSerie_(p) {
     exigirSerie_(d);
     var mapa = linhasPorSerie_(d, lista);
     var faltam = lista.filter(function (s) { return !mapa[s].length; });
-    if (faltam.length) throw new Error('Grupo(s) não encontrado(s): ' + faltam.join(', '));
+    if (faltam.length) throw new Error('Cartela(s) não encontrada(s): ' + faltam.join(', '));
     if (String(p.checar) === 'sim' && String(p.sobrescrever) !== 'sim') {
       var ja = lista.filter(function (s) {
         return mapa[s].some(function (i) { return String(d.linhas[i][d.colunas.comprador_nome]).trim() !== ''; });
@@ -547,7 +550,7 @@ function liberarSerie_(p) {
     exigirSerie_(d);
     var mapa = linhasPorSerie_(d, lista);
     var faltam = lista.filter(function (s) { return !mapa[s].length; });
-    if (faltam.length) throw new Error('Grupo(s) não encontrado(s): ' + faltam.join(', '));
+    if (faltam.length) throw new Error('Cartela(s) não encontrada(s): ' + faltam.join(', '));
     var idx = [];
     lista.forEach(function (s) { idx = idx.concat(mapa[s]); });
     aplicarVenda_(sh, d, idx, { nome: '', telefone: '', paga: 'false', dataVenda: '', vendedor: '' });
@@ -558,13 +561,13 @@ function liberarSerie_(p) {
 /* Sorteio de prêmios por série: marca as cartelas da série como sorteadas (uma série não sai duas vezes). */
 function marcarSerieSorteada_(serie) {
   var n = Number(serie);
-  if (!n) throw new Error('Informe o número do grupo.');
+  if (!n) throw new Error('Informe o número da cartela.');
   return comLock_(function () {
     var sh = aba_(ABA_CARTELAS);
     var d = ler_(sh);
     exigirSerie_(d);
     var mapa = linhasPorSerie_(d, [n]);
-    if (!mapa[n].length) throw new Error('Grupo ' + n + ' não encontrado.');
+    if (!mapa[n].length) throw new Error('Cartela ' + n + ' não encontrada.');
     var col = col_(d, 'sorteada') + 1;
     mapa[n].forEach(function (i) { sh.getRange(i + 2, col).setValue(true); });
     return { serie: n, cartelas: mapa[n].map(function (i) { return Number(d.linhas[i][d.colunas.id_cartela]); }) };
@@ -601,6 +604,66 @@ function listarVendas_() {
   return { series: series, semSerie: semSerie, vendedores: Object.keys(vend).sort() };
 }
 
+
+/* Reforma a aba Cartelas para o modelo do caderno:
+ *  - cada número (coluna serie) fica com as Séries A, B, C e D iguais: B, C e D recebem a grade da Série A (posicao 1);
+ *  - os números passam a ser 1000, 1001, ... na ordem atual;
+ *  - comprador, telefone, pagamento, vendedor, sorteada e código do QR de cada linha são mantidos.
+ * Sem "confirmar=sim" só simula. Linhas sem número (serie vazia) não são tocadas. Rodar de novo não muda nada. */
+function reformarCartelas_(p) {
+  return comLock_(function () {
+    var sh = aba_(ABA_CARTELAS);
+    var d = ler_(sh);
+    exigirSerie_(d);
+    var c = d.colunas, n = d.linhas.length;
+    var porNumero = {}, semNumero = 0;
+    d.linhas.forEach(function (l, i) {
+      if (l[c.id_cartela] === '') return;
+      var s = Number(l[c.serie]) || 0;
+      if (!s) { semNumero++; return; }
+      (porNumero[s] = porNumero[s] || []).push(i);
+    });
+    var antigos = Object.keys(porNumero).map(Number).sort(function (a, b) { return a - b; });
+    var vendidas = 0, incompletas = [], diferentes = 0, usadas = {}, repetidas = 0;
+    antigos.forEach(function (s) {
+      var idx = porNumero[s];
+      if (idx.some(function (i) { return String(d.linhas[i][c.comprador_nome] || '').trim(); })) vendidas++;
+      if (idx.length !== CARTELAS_POR_SERIE) incompletas.push(s);
+      var a = idx.filter(function (i) { return Number(d.linhas[i][c.posicao]) === 1; })[0];
+      if (a === undefined) a = idx[0];
+      if (idx.some(function (i) { return String(d.linhas[i][c.numeros_json]) !== String(d.linhas[a][c.numeros_json]); })) diferentes++;
+      var k = String(d.linhas[a][c.numeros_json]);
+      if (usadas[k]) repetidas++; else usadas[k] = 1;
+    });
+    var resumo = {
+      simulacao: String(p.confirmar) !== 'sim', total: antigos.length, vendidas: vendidas,
+      comNumerosDiferentes: diferentes, incompletas: incompletas, semNumero: semNumero,
+      deAntigo: antigos[0] || null, ateAntigo: antigos[antigos.length - 1] || null,
+      primeiraNova: antigos.length ? NUMERO_INICIAL : null, ultimaNova: antigos.length ? NUMERO_INICIAL + antigos.length - 1 : null
+    };
+    if (resumo.simulacao || !antigos.length) return resumo;
+
+    var serieCol = [], numCol = [], gradeCol = [];
+    for (var i = 0; i < n; i++) { serieCol.push([d.linhas[i][c.serie]]); numCol.push([d.linhas[i][c.numeros_json]]); gradeCol.push([d.linhas[i][c.grade_json]]); }
+    var vistos = {};
+    antigos.forEach(function (s, j) {
+      var idx = porNumero[s];
+      var a = idx.filter(function (x) { return Number(d.linhas[x][c.posicao]) === 1; })[0];
+      if (a === undefined) a = idx[0];
+      var nums = d.linhas[a][c.numeros_json], grade = d.linhas[a][c.grade_json];
+      if (vistos[String(nums)]) { /* duas cartelas com a mesma Série A: a segunda ganha números novos */
+        var g; do { g = gerarCartela_(); } while (vistos[JSON.stringify(g.numeros)] || usadas[JSON.stringify(g.numeros)]);
+        nums = JSON.stringify(g.numeros); grade = JSON.stringify(g.grade);
+      }
+      vistos[String(nums)] = 1;
+      idx.forEach(function (x) { serieCol[x] = [NUMERO_INICIAL + j]; numCol[x] = [nums]; gradeCol[x] = [grade]; });
+    });
+    sh.getRange(2, c.serie + 1, n, 1).setValues(serieCol);
+    sh.getRange(2, c.numeros_json + 1, n, 1).setValues(numCol);
+    sh.getRange(2, c.grade_json + 1, n, 1).setValues(gradeCol);
+    return resumo;
+  });
+}
 
 /* Dá série às cartelas que ainda não têm, em blocos de 4 por ordem de número.
  * Sem "confirmar=sim" só simula (não grava nada). Sobras (menos de 4) ficam sem série. */
@@ -645,10 +708,10 @@ function organizarSeries_(p) {
   });
 }
 
-/* Gera "quantidade" grupos novos. Cada grupo = 4 séries (A, B, C, D) com a MESMA grade; grupos diferentes nunca repetem a grade. */
+/* Gera "quantidade" cartelas novas (Nº a partir de 1000). Cada cartela = 4 séries (A, B, C, D) com a MESMA grade; cartelas diferentes nunca repetem a grade. */
 function cadastrarSeriesLote_(quantidade) {
   var qtd = parseInt(quantidade, 10);
-  if (!qtd || qtd < 1 || qtd > 5000) throw new Error('Quantidade inválida (1 a 5000 grupos).');
+  if (!qtd || qtd < 1 || qtd > 5000) throw new Error('Quantidade inválida (1 a 5000 cartelas).');
   return comLock_(function () {
     var sh = aba_(ABA_CARTELAS);
     garantirColunasSerie_(sh);
@@ -659,6 +722,7 @@ function cadastrarSeriesLote_(quantidade) {
       var s = Number(l[d.colunas.serie]) || 0;
       if (s > maxSerie) maxSerie = s;
     });
+    if (maxSerie < NUMERO_INICIAL - 1) maxSerie = NUMERO_INICIAL - 1;
     var primeiroId = proximoId_(d), id = primeiroId, linhas = [], tentativas = 0;
     for (var s = 1; s <= qtd; s++) {
       var c;
@@ -747,7 +811,7 @@ function temComprador_(d, i) { return String(d.linhas[i][d.colunas.comprador_nom
 /* Para cada série pedida: existe? livre, parcial ou vendida? quais cartelas. Sem nome nem telefone. */
 function situacaoSeries_(p) {
   var lista = parseSeries_(p.serie);
-  if (lista.length > 50) throw new Error('Consulte até 50 grupos por vez.');
+  if (lista.length > 50) throw new Error('Consulte até 50 cartelas por vez.');
   var d = ler_(aba_(ABA_CARTELAS));
   exigirSerie_(d);
   var mapa = linhasPorSerie_(d, lista);
@@ -789,7 +853,7 @@ function venderSerie_(p) {
   var paga = String(p.paga);
   if (paga !== 'true' && paga !== 'false') throw new Error('Informe se o pagamento já foi recebido.');
   var lista = parseSeries_(p.serie);
-  if (lista.length > 20) throw new Error('Registre até 20 grupos por vez.');
+  if (lista.length > 20) throw new Error('Registre até 20 cartelas por vez.');
   var telefone = formatarTelefone_(dig);
   return comLock_(function () {
     var sh = aba_(ABA_CARTELAS);
@@ -798,9 +862,9 @@ function venderSerie_(p) {
     exigirSerie_(d);
     var mapa = linhasPorSerie_(d, lista);
     var faltam = lista.filter(function (s) { return !mapa[s].length; });
-    if (faltam.length) throw new Error('Grupo(s) não encontrado(s): ' + faltam.join(', ') + '. Nada foi gravado.');
+    if (faltam.length) throw new Error('Cartela(s) não encontrada(s): ' + faltam.join(', ') + '. Nada foi gravado.');
     var ocupadas = lista.filter(function (s) { return mapa[s].some(function (i) { return temComprador_(d, i); }); });
-    if (ocupadas.length) throw new Error('Grupo(s) já vendido(s): ' + ocupadas.join(', ') + '. Nada foi gravado. Confira o número ou fale com a coordenação.');
+    if (ocupadas.length) throw new Error('Cartela(s) já vendida(s): ' + ocupadas.join(', ') + '. Nada foi gravado. Confira o número ou fale com a coordenação.');
     var idx = [];
     lista.forEach(function (s) { idx = idx.concat(mapa[s]); });
     var hoje = Utilities.formatDate(new Date(), 'America/Sao_Paulo', 'yyyy-MM-dd');
@@ -880,7 +944,7 @@ function desfazerVenda_(p) {
     exigirSerie_(d);
     var mapa = linhasPorSerie_(d, lista);
     var faltam = lista.filter(function (s) { return !mapa[s].length; });
-    if (faltam.length) throw new Error('Grupo(s) não encontrado(s): ' + faltam.join(', ') + '.');
+    if (faltam.length) throw new Error('Cartela(s) não encontrada(s): ' + faltam.join(', ') + '.');
     var log = abaVendasLog_();
     var linhasLog = log.getLastRow() > 1 ? log.getRange(2, 1, log.getLastRow() - 1, 7).getDisplayValues() : [];
     var agora = minutosDoTexto_(Utilities.formatDate(new Date(), 'America/Sao_Paulo', 'dd/MM/yyyy HH:mm:ss'));
@@ -888,7 +952,7 @@ function desfazerVenda_(p) {
     lista.forEach(function (s) {
       var idx = mapa[s];
       var meus = idx.every(function (i) { return semAcento_(d.linhas[i][d.colunas.vendedor]) === quem && temComprador_(d, i); });
-      if (!meus) throw new Error('O grupo ' + s + ' não é uma venda sua. ' + motivo);
+      if (!meus) throw new Error('A cartela ' + s + ' não é uma venda sua. ' + motivo);
       var recente = false;
       for (var k = linhasLog.length - 1; k >= 0 && !recente; k--) {
         var l = linhasLog[k];
@@ -899,7 +963,7 @@ function desfazerVenda_(p) {
         recente = semAcento_(l[5]) === quem && t !== null && agora !== null && agora - t <= MINUTOS_DESFAZER;
         break; /* só a venda mais recente dessa série conta */
       }
-      if (!recente) throw new Error('A venda do grupo ' + s + ' passou do prazo. ' + motivo);
+      if (!recente) throw new Error('A venda da cartela ' + s + ' passou do prazo. ' + motivo);
     });
     var idxs = [];
     lista.forEach(function (s) { idxs = idxs.concat(mapa[s]); });
@@ -964,7 +1028,7 @@ function codigosQR_(sh, listaPedida) {
     }
     var mapa = linhasPorSerie_(d, lista);
     var faltam = lista.filter(function (s) { return !mapa[s].length; });
-    if (faltam.length) throw new Error('Grupo(s) não encontrado(s): ' + faltam.join(', ') + '.');
+    if (faltam.length) throw new Error('Cartela(s) não encontrada(s): ' + faltam.join(', ') + '.');
     var col = c.codigo_qr, novos = {}, saida = [], mudou = false;
     lista.forEach(function (s) {
       var idx = mapa[s], cod = '';
@@ -1026,7 +1090,7 @@ function cadastrarPorQR_(p) {
   return comLock_(function () {
     var r = serieDoQR_(p);
     var ocupada = r.idx.some(function (i) { return temComprador_(r.d, i); });
-    if (ocupada) throw new Error('Este grupo já foi cadastrado. Se for seu, procure a coordenação.');
+    if (ocupada) throw new Error('Esta cartela já foi cadastrada. Se for sua, procure a coordenação.');
     garantirColuna_(r.sh, 'vendedor');
     var d = ler_(r.sh);
     var idx = linhasPorSerie_(d, [r.serie])[r.serie];
@@ -1065,7 +1129,7 @@ function abaGanhadores_() {
 function registrarGanhador_(p) {
   var fase = String(p.fase) === 'cheia' ? 'cheia' : String(p.fase) === 'sorteio' ? 'sorteio' : 'quina';
   var cartela = fase === 'sorteio' ? String(p.cartela || '') : (Number(p.cartela) || 0);
-  if (fase === 'sorteio') { if (!Number(p.serie)) throw new Error('Informe o grupo.'); }
+  if (fase === 'sorteio') { if (!Number(p.serie)) throw new Error('Informe a cartela.'); }
   else if (!cartela) throw new Error('Informe a cartela.');
   var rodada = Number(p.rodada) || 0;
   return comLock_(function () {

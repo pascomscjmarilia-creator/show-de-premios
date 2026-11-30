@@ -43,7 +43,7 @@ test('esc protege HTML', () => assert.strictEqual(G.esc('<img src=x onerror="a">
 test('título da apresentação', () => {
   assert.strictEqual(G.tituloApresentacao('todos', 0), 'Ganhadores');
   assert.strictEqual(G.tituloApresentacao('quina', 3), 'Quinas — Série C');
-  assert.strictEqual(G.tituloApresentacao('sorteio', 0), 'Sorteio de grupos');
+  assert.strictEqual(G.tituloApresentacao('sorteio', 0), 'Sorteio de cartelas');
 });
 test('CSV: cabeçalho, aspas e proteção contra fórmula', () => {
   const csv = G.paraCsv([{ fase: 'sorteio', rodada: 0, serie: 3, cartela: '1', comprador: '=CMD("x")', telefone: '', padrao: '', premio: 'TV "32"', dataHora: '29/10/2026 20:00:00' }]);
@@ -51,5 +51,5 @@ test('CSV: cabeçalho, aspas e proteção contra fórmula', () => {
   assert.ok(cab.startsWith('"Data e hora";"Tipo"'));
   assert.ok(lin.includes('"\'=CMD(""x"")"'));
   assert.ok(lin.includes('"TV ""32"""'));
-  assert.ok(lin.includes('"Sorteio de grupo"'));
+  assert.ok(lin.includes('"Sorteio de cartela"'));
 });

@@ -68,7 +68,7 @@ test('mesma cartela em outra fase ou outra rodada é outro registro', () => {
 
 test('sorteio de série: exige a série, guarda cartelas e prêmio, não usa o dedupe das quinas', () => {
   const ss = novaPlanilha(); const c = carregar(ss);
-  assert.throws(() => c.reg({ fase: 'sorteio' }), /grupo/);
+  assert.throws(() => c.reg({ fase: 'sorteio' }), /cartela/);
   const p = { fase: 'sorteio', serie: '7', cartela: '10025 · 10026 · 10027 · 10028', comprador: 'Marta', telefone: '(14) 99444-5566', premio: 'Cesta de café' };
   assert.strictEqual(c.reg(p).registrado, true);
   const l = JSON.parse(JSON.stringify(c.lista()));

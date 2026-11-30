@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex, nofollow">
-<title>Cadastre seu grupo — Show de Prêmios</title>
+<title>Cadastre sua cartela — Show de Prêmios</title>
 <!-- comprador.html — Versão 1.1
      Página PÚBLICA aberta pelo QR Code da folha. O comprador vê o número da série (já preenchido pelo link),
      informa nome e celular e confirma. Não tem login nem menu: só funciona com o código secreto da série. -->
@@ -50,7 +50,7 @@
 </header>
 
 <main>
-  <div class="card grande" id="carregando"><div class="ico">⏳</div><p>Conferindo o seu grupo…</p></div>
+  <div class="card grande" id="carregando"><div class="ico">⏳</div><p>Conferindo a sua cartela…</p></div>
 
   <div class="card grande oculto" id="semRede"><div class="ico">📶</div><h2>Não consegui falar com o servidor</h2>
     <p id="semRedeMsg">Confira a internet do celular.</p>
@@ -59,30 +59,30 @@
   <div class="card grande oculto" id="invalido"><div class="ico">🔗</div><h2>Link não reconhecido</h2>
     <p id="invalidoMsg">Escaneie de novo o QR Code do seu caderno ou peça ajuda a quem vendeu.</p></div>
 
-  <div class="card grande oculto" id="jaFeito"><div class="ico">✅</div><h2>Este grupo já foi cadastrado</h2>
+  <div class="card grande oculto" id="jaFeito"><div class="ico">✅</div><h2>Esta cartela já foi cadastrada</h2>
     <p>Se o caderno é seu e você não fez este cadastro, procure a coordenação.</p></div>
 
   <div class="card oculto" id="formulario">
-    <div class="serie"><div class="rot">Seu grupo</div><div class="num" id="numSerie">—</div><div class="cart" id="cartelas"></div></div>
+    <div class="serie"><div class="rot">Sua cartela Nº</div><div class="num" id="numSerie">—</div><div class="cart" id="cartelas"></div></div>
     <label for="fNome">Seu nome completo</label>
     <input type="text" id="fNome" autocomplete="name" maxlength="80" placeholder="Nome e sobrenome">
     <label for="fTel">Seu celular (com DDD)</label>
     <input type="tel" id="fTel" inputmode="tel" autocomplete="tel-national" placeholder="(14) 99999-0000">
     <div class="armadilha" aria-hidden="true"><label>Não preencha <input type="text" id="fSite" tabindex="-1" autocomplete="off"></label></div>
     <label class="aceite"><input type="checkbox" id="fAceite"><span>Autorizo a Paróquia a usar meu nome e celular somente para o sorteio de prêmios e para avisar se eu ganhar.</span></label>
-    <button class="btn" id="btn" onclick="cadastrar()">Cadastrar meu grupo</button>
+    <button class="btn" id="btn" onclick="cadastrar()">Cadastrar minha cartela</button>
     <div id="msg"></div>
   </div>
 
   <div class="card grande ok oculto" id="sucesso"><div class="ico">🎉</div><h2>Cadastro feito!</h2>
     <p id="sucessoTxt"></p>
-    <p><b>Guarde o seu caderno</b>: ele vale para as Séries A, B, C e D do grupo e é com ele que você concorre aos prêmios.</p></div>
+    <p><b>Guarde o seu caderno</b>: ele vale para as Séries A, B, C e D desta cartela e é com ele que você concorre aos prêmios.</p></div>
 </main>
 <footer>Boa sorte! 🍀</footer>
 
 <script>
 var API = 'https://script.google.com/macros/s/AKfycbxi282C_QHoo5Xm7bqinACTWwzNh9x32aWikssVJ7REoIH1lnOSucgPHslkhHvf8PSP/exec';
-var FRONT_VERSION = '1.2'; // versão deste arquivo comprador.html — atualizar a cada mudança
+var FRONT_VERSION = '1.3'; // versão deste arquivo comprador.html — atualizar a cada mudança
 var link = QRLink.lerLink(location.search);
 var enviando = false;
 
@@ -120,14 +120,14 @@ function cadastrar() {
   jsonp(API + '?acao=cadastrarPorQR&serie=' + link.serie + '&codigo=' + encodeURIComponent(link.codigo)
       + '&nome=' + encodeURIComponent(nome) + '&telefone=' + encodeURIComponent(dig) + '&aceite=sim&site=' + encodeURIComponent($('fSite').value),
     function(err, data) {
-      enviando = false; $('btn').disabled = false; $('btn').textContent = 'Cadastrar meu grupo';
+      enviando = false; $('btn').disabled = false; $('btn').textContent = 'Cadastrar minha cartela';
       if (err || !data || !data.sucesso) {
         var m = erroDe(err, data, 'Não foi possível cadastrar. Tente de novo.');
         if (/já foi cadastrad[oa]/.test(m)) { so('jaFeito'); return; }
         mensagem(m); return;
       }
       var d = data.dados;
-      $('sucessoTxt').textContent = 'O grupo ' + d.serie + ' (Séries A, B, C e D) foi cadastrado em nome de ' + d.nome + '.';
+      $('sucessoTxt').textContent = 'A cartela Nº ' + d.serie + ' (Séries A, B, C e D) foi cadastrada em nome de ' + d.nome + '.';
       so('sucesso');
     });
 }

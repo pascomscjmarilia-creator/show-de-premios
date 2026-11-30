@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Vendas por Grupo — Show de Prêmios</title>
+<title>Vendas por Cartela — Show de Prêmios</title>
 <!-- vendas.html — Versão 1.0 (+ botão QR Code da série)
      Lista todas as séries e registra o proprietário (comprador) de cada uma. Uma série = uma folha com 4 cartelas;
      salvar vale para as 4. Aceita várias séries de uma vez ("7, 12, 15-18"). Pede login. -->
@@ -63,7 +63,7 @@
 
 <header>
   <div>
-    <h1>📄 Vendas por grupo</h1>
+    <h1>📄 Vendas por cartela</h1>
     <div class="sub" id="verInfo">vendas.html v1.4 · API: verificando…</div>
   </div>
   <a href="index.html" title="Voltar para a tela principal">🏠</a>
@@ -71,7 +71,7 @@
 
 <main>
   <div class="metricas">
-    <div class="metrica"><div class="n" id="m-total">0</div><div class="l">Grupos</div></div>
+    <div class="metrica"><div class="n" id="m-total">0</div><div class="l">Cartelas</div></div>
     <div class="metrica"><div class="n" id="m-vend">0</div><div class="l">Vendidas</div></div>
     <div class="metrica"><div class="n" id="m-paga">0</div><div class="l">Pagas</div></div>
     <div class="metrica"><div class="n" id="m-pend">0</div><div class="l">A receber</div></div>
@@ -79,7 +79,7 @@
   </div>
 
   <div class="barra">
-    <input type="search" id="busca" placeholder="🔍 Buscar grupo, cartela, comprador, telefone ou vendedor" oninput="desenhar()">
+    <input type="search" id="busca" placeholder="🔍 Buscar nº da cartela, comprador, telefone ou vendedor" oninput="desenhar()">
     <button class="chip on" data-f="todas" onclick="filtrar(this)">Todas</button>
     <button class="chip" data-f="livre" onclick="filtrar(this)">Disponíveis</button>
     <button class="chip" data-f="receber" onclick="filtrar(this)">A receber</button>
@@ -89,7 +89,7 @@
 
   <div class="tabela-wrap">
     <table>
-      <thead><tr><th style="width:70px">Grupo</th><th>Cartelas</th><th>Comprador</th><th>Telefone</th><th>Vendedor</th><th>Situação</th></tr></thead>
+      <thead><tr><th style="width:70px">Nº</th><th>Id(s) na planilha</th><th>Comprador</th><th>Telefone</th><th>Vendedor</th><th>Situação</th></tr></thead>
       <tbody id="corpo"><tr><td colspan="6" class="mudo">Carregando…</td></tr></tbody>
     </table>
   </div>
@@ -97,7 +97,7 @@
   <div class="form">
     <h2 id="formTitulo">Registrar venda</h2>
     <div class="grade">
-      <label>Grupo(s) <input id="fSeries" placeholder="Ex.: 7  ou  7, 12, 15-18" autocomplete="off"></label>
+      <label>Cartela(s) Nº <input id="fSeries" placeholder="Ex.: 7  ou  7, 12, 15-18" autocomplete="off"></label>
       <label>Nome do comprador *<input id="fNome" autocomplete="off"></label>
       <label>Telefone / WhatsApp<input id="fTel" inputmode="tel" placeholder="(14) 99999-0000" autocomplete="off" oninput="mascaraTelefone(this)"></label>
       <label>Vendedor<input id="fVend" list="listaVendedores" autocomplete="off"><datalist id="listaVendedores"></datalist></label>
@@ -105,12 +105,12 @@
         <select id="fPaga"><option value="true">✅ Pago</option><option value="false">⏳ Pendente</option></select></label>
       <label>Data da venda<input id="fData" type="date"></label>
     </div>
-    <div class="dica">Salvar vale para as <b>Séries A, B, C e D</b> de cada grupo. Para vender vários grupos ao mesmo comprador, separe por vírgula ou use intervalos (15-18).</div>
+    <div class="dica">Salvar vale para as <b>Séries A, B, C e D</b> de cada cartela. Para vender várias cartelas ao mesmo comprador, separe por vírgula ou use intervalos (15-18).</div>
     <div class="acoes">
       <button class="btn" id="btnSalvar" onclick="salvar()">💾 Salvar venda</button>
-      <button class="btn perigo" onclick="liberar()">↩ Liberar grupo(s)</button>
+      <button class="btn perigo" onclick="liberar()">↩ Liberar cartela(s)</button>
       <button class="btn sec" onclick="limparForm()">✕ Limpar</button>
-      <button class="btn sec" onclick="mostrarQR()">📱 QR Code do grupo</button>
+      <button class="btn sec" onclick="mostrarQR()">📱 QR Code da cartela</button>
     </div>
     <div id="msg"></div>
   </div>
@@ -118,8 +118,8 @@
 
 <div id="qrFundo" onclick="if(event.target===this)fecharQR()">
   <div id="qrCaixa">
-    <h3 id="qrTitulo">QR Code do grupo</h3>
-    <div style="font-size:13px;color:#666">O comprador aponta a câmera, confere o grupo e digita só nome e celular.</div>
+    <h3 id="qrTitulo">QR Code da cartela</h3>
+    <div style="font-size:13px;color:#666">O comprador aponta a câmera, confere o nº da cartela e digita só nome e celular.</div>
     <div id="qrImg"></div>
     <div id="qrLink"></div>
     <div class="acoes" style="justify-content:center;margin-top:0">
@@ -132,7 +132,7 @@
 
 <script>
 var API = Acesso.authUrl;
-var FRONT_VERSION = '1.5'; // versão deste arquivo vendas.html — atualizar a cada mudança
+var FRONT_VERSION = '1.6'; // versão deste arquivo vendas.html — atualizar a cada mudança
 var dados = { series: [], semSerie: 0, vendedores: [] };
 var filtro = 'todas';
 var selecionada = null;
@@ -173,7 +173,7 @@ function mensagem(txt, tipo) { var m = $('msg'); m.textContent = txt; m.classNam
 function carregar(depois) {
   jsonp(API + '?acao=listarVendas', function(err, data) {
     if (err || !data || !data.sucesso) {
-      $('corpo').innerHTML = '<tr><td colspan="6" class="mudo">' + esc((data && data.dados && data.dados.mensagem) || 'Erro ao carregar os grupos.') + '</td></tr>';
+      $('corpo').innerHTML = '<tr><td colspan="6" class="mudo">' + esc((data && data.dados && data.dados.mensagem) || 'Erro ao carregar as cartelas.') + '</td></tr>';
       return;
     }
     dados = data.dados;
@@ -207,7 +207,7 @@ function desenhar() {
     var alvo = (x.serie + ' ' + x.cartelas.join(' ') + ' ' + x.comprador + ' ' + x.telefone + ' ' + x.vendedor).toLowerCase();
     return alvo.indexOf(q) >= 0;
   });
-  if (!lista.length) { $('corpo').innerHTML = '<tr><td colspan="6" class="mudo">Nenhum grupo encontrado.</td></tr>'; return; }
+  if (!lista.length) { $('corpo').innerHTML = '<tr><td colspan="6" class="mudo">Nenhuma cartela encontrada.</td></tr>'; return; }
   $('corpo').innerHTML = lista.map(function(x) {
     return '<tr class="lin' + (x.serie === selecionada ? ' sel' : '') + '" onclick="escolher(' + x.serie + ')">' +
       '<td><b>' + x.serie + '</b></td>' +
@@ -235,7 +235,7 @@ function escolher(n) {
   if (x.vendedor || !$('fVend').value) $('fVend').value = x.vendedor || $('fVend').value;
   $('fPaga').value = x.comprador ? (x.paga ? 'true' : 'false') : 'true';
   $('fData').value = x.dataVenda || hoje();
-  $('formTitulo').textContent = x.comprador ? 'Editar grupo ' + n : 'Vender grupo ' + n;
+  $('formTitulo').textContent = x.comprador ? 'Editar cartela Nº ' + n : 'Vender cartela Nº ' + n;
   mensagem('');
   desenhar();
   $('fNome').focus();
@@ -253,7 +253,7 @@ function limparForm() {
 
 function salvar(sobrescrever) {
   var series = $('fSeries').value.trim(), nome = $('fNome').value.trim();
-  if (!series) { mensagem('Informe o grupo (ou grupos).', 'erro'); $('fSeries').focus(); return; }
+  if (!series) { mensagem('Informe o nº da cartela (ou cartelas).', 'erro'); $('fSeries').focus(); return; }
   if (!nome) { mensagem('Informe o nome do comprador.', 'erro'); $('fNome').focus(); return; }
   $('btnSalvar').disabled = true;
   mensagem('Salvando…');
@@ -267,26 +267,26 @@ function salvar(sobrescrever) {
     var d = data.dados;
     if (d.confirmar) {
       mensagem('');
-      if (confirm('Estes grupos já têm comprador: ' + d.jaVendidas.join(', ') + '.\n\nSubstituir os dados pelos novos?')) salvar(true);
+      if (confirm('Estas cartelas já têm comprador: ' + d.jaVendidas.join(', ') + '.\n\nSubstituir os dados pelos novos?')) salvar(true);
       return;
     }
-    mensagem('✅ ' + (d.series.length > 1 ? 'Grupos ' : 'Grupo ') + d.series.join(', ') + ' salvo' + (d.series.length > 1 ? 's' : '') + ' para ' + nome + ' (' + d.cartelas.length + ' cartelas).', 'ok');
+    mensagem('✅ ' + (d.series.length > 1 ? 'Cartelas ' : 'Cartela ') + d.series.join(', ') + ' salva' + (d.series.length > 1 ? 's' : '') + ' para ' + nome + '.', 'ok');
     var vend = $('fVend').value;                     // o vendedor continua para a próxima venda
     carregar(function() {
       limparForm(); $('fVend').value = vend;
-      mensagem('✅ ' + (d.series.length > 1 ? 'Grupos ' : 'Grupo ') + d.series.join(', ') + ' salvo' + (d.series.length > 1 ? 's' : '') + ' para ' + nome + ' (' + d.cartelas.length + ' cartelas).', 'ok');
+      mensagem('✅ ' + (d.series.length > 1 ? 'Cartelas ' : 'Cartela ') + d.series.join(', ') + ' salva' + (d.series.length > 1 ? 's' : '') + ' para ' + nome + '.', 'ok');
     });
   });
 }
 
 function liberar() {
   var series = $('fSeries').value.trim();
-  if (!series) { mensagem('Informe o grupo (ou grupos) para liberar.', 'erro'); $('fSeries').focus(); return; }
-  if (!confirm('Liberar o(s) grupo(s) ' + series + '?\nIsso apaga comprador, telefone, vendedor, data e pagamento delas.')) return;
+  if (!series) { mensagem('Informe o nº da cartela (ou cartelas) para liberar.', 'erro'); $('fSeries').focus(); return; }
+  if (!confirm('Liberar a(s) cartela(s) ' + series + '?\nIsso apaga comprador, telefone, vendedor, data e pagamento delas.')) return;
   mensagem('Liberando…');
   jsonp(API + '?acao=liberarSerie&serie=' + encodeURIComponent(series), function(err, data) {
     if (err || !data || !data.sucesso) { mensagem('Erro: ' + ((data && data.dados && data.dados.mensagem) || (err && err.message) || 'desconhecido'), 'erro'); return; }
-    carregar(function() { limparForm(); mensagem('✅ Grupo(s) ' + data.dados.series.join(', ') + ' liberado(s).', 'ok'); });
+    carregar(function() { limparForm(); mensagem('✅ Cartela(s) ' + data.dados.series.join(', ') + ' liberada(s).', 'ok'); });
   });
 }
 
@@ -305,7 +305,7 @@ function liberar() {
 
 /* ── CSV ── */
 function baixarCsv() {
-  var linhas = [['Grupo', 'Cartelas', 'Comprador', 'Telefone', 'Vendedor', 'Pagamento', 'Data da venda', 'Situação']];
+  var linhas = [['Cartela Nº', 'Id(s) na planilha', 'Comprador', 'Telefone', 'Vendedor', 'Pagamento', 'Data da venda', 'Situação']];
   dados.series.forEach(function(s) {
     var sit = s.situacao === 'paga' ? 'Pago' : s.situacao === 'pendente' ? 'A receber' : s.situacao === 'parcial' ? 'Parcial' : 'Disponível';
     linhas.push([s.serie, s.cartelas.join(' '), s.comprador, s.telefone, s.vendedor, s.vendidas ? (s.paga ? 'Pago' : 'Pendente') : '', s.dataVenda, sit]);
@@ -331,15 +331,15 @@ $('fData').value = hoje();
 var qrLinkAtual = '';
 function mostrarQR() {
   var t = $('fSeries').value.trim(), n = parseInt(t, 10);
-  if (!n) { mensagem('Digite (ou clique) o grupo para ver o QR Code.', 'erro'); $('fSeries').focus(); return; }
-  mensagem('Gerando o QR Code do grupo ' + n + '…', '');
+  if (!n) { mensagem('Digite (ou clique) o nº da cartela para ver o QR Code.', 'erro'); $('fSeries').focus(); return; }
+  mensagem('Gerando o QR Code da cartela Nº ' + n + '…', '');
   jsonp(API + '?acao=listarCodigosQR&serie=' + n, function(err, data) {
     if (err || !data || !data.sucesso || !data.dados.series || !data.dados.series.length) {
       mensagem((data && data.dados && data.dados.mensagem) || 'Não foi possível gerar o QR Code (publique o backend 2.9.0?).', 'erro'); return;
     }
     mensagem('', '');
     qrLinkAtual = QRLink.linkComprador(new URL('comprador.html', location.href).href, n, data.dados.series[0].codigo);
-    $('qrTitulo').textContent = 'QR Code do grupo ' + n;
+    $('qrTitulo').textContent = 'QR Code da cartela Nº ' + n;
     $('qrImg').innerHTML = QRGen.svg(qrLinkAtual, { modulo: 4, margem: 4, logo: { href: 'imagens/brasao.png', proporcao: 120 / 213 } });
     $('qrLink').textContent = qrLinkAtual; $('qrMsg').textContent = '';
     $('qrFundo').classList.add('on');

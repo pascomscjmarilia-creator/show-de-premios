@@ -145,7 +145,7 @@ test('cadastrarPorQR: segunda tentativa na mesma série é recusada e não muda 
   const antes = JSON.stringify(cartelas.m);
   const r = chamar('cadastrarPorQR', cad(c[2], { nome: 'Outra Pessoa', telefone: '14911112222' }));
   assert.strictEqual(r.sucesso, false);
-  assert.match(r.dados.mensagem, /já foi cadastrado/);
+  assert.match(r.dados.mensagem, /já foi cadastrada/);
   assert.strictEqual(JSON.stringify(cartelas.m), antes);
 });
 
@@ -221,11 +221,11 @@ test('gerar séries em lote: o código do QR já nasce com cada série nova', ()
   const r = chamar('cadastrarSeriesEmLote', { quantidade: 3 }, 'equipe');
   assert.strictEqual(r.sucesso, true);
   assert.strictEqual(r.dados.qrGerados, true);
-  assert.deepStrictEqual([r.dados.primeiraSerie, r.dados.ultimaSerie], [7, 9]);
+  assert.deepStrictEqual([r.dados.primeiraSerie, r.dados.ultimaSerie], [1000, 1002]);
   const j = col(cartelas, 'codigo_qr');
   const porSerie = {};
   cartelas.m.slice(1).forEach(l => { (porSerie[l[col(cartelas, 'serie')]] = porSerie[l[col(cartelas, 'serie')]] || new Set()).add(l[j]); });
-  [7, 8, 9].forEach(s => { assert.strictEqual(porSerie[s].size, 1, 'série ' + s); assert.match([...porSerie[s]][0], /^[a-z][a-z0-9]{11}$/); });
+  [1000, 1001, 1002].forEach(s => { assert.strictEqual(porSerie[s].size, 1, 'série ' + s); assert.match([...porSerie[s]][0], /^[a-z][a-z0-9]{11}$/); });
   /* as séries antigas (1 a 6) também ganham código no mesmo passo */
   [1, 2, 3, 4, 5, 6].forEach(s => assert.match([...porSerie[s]][0], /^[a-z][a-z0-9]{11}$/));
   assert.strictEqual(new Set(Object.values(porSerie).map(x => [...x][0])).size, 9);
@@ -260,7 +260,7 @@ test('caderno A–D: as 4 séries de cada grupo novo têm a mesma grade; grupos 
   chamar('cadastrarSeriesEmLote', { quantidade: 30 }, 'equipe');
   const cs = col(cartelas, 'serie'), cp = col(cartelas, 'posicao'), cg = col(cartelas, 'grade_json'), cn = col(cartelas, 'numeros_json');
   const grupos = {};
-  cartelas.m.slice(1).filter(l => l[cs] >= 7).forEach(l => { (grupos[l[cs]] = grupos[l[cs]] || []).push(l); });
+  cartelas.m.slice(1).filter(l => l[cs] >= 1000).forEach(l => { (grupos[l[cs]] = grupos[l[cs]] || []).push(l); });
   assert.strictEqual(Object.keys(grupos).length, 30);
   const numerosDosGrupos = new Set();
   Object.values(grupos).forEach(ls => {
@@ -286,4 +286,40 @@ test('dados do evento: leitura pública com padrão; só a equipe grava; chaves 
   assert.strictEqual(e.premioB, 'R$ 1.000,00');
   assert.strictEqual(e.premioA, 'R$ 500,00');
   assert.strictEqual(e.invasor, undefined);
+});
+
+test('reformar a aba Cartelas: simula sem gravar; confirma copiando a Série A e numerando a partir de 1000', () => {
+  const { chamar, cartelas } = montar();
+  const cs = col(cartelas, 'serie'), cp = col(cartelas, 'posicao'), cn = col(cartelas, 'numeros_json'), cg = col(cartelas, 'grade_json'), cc = col(cartelas, 'comprador_nome'), cq = col(cartelas, 'codigo_qr');
+  chamar('listarCodigosQR', {}, 'equipe'); /* cria os códigos antes */
+  cartelas.m[5][cc] = 'Maria Souza'; /* linha da série 2 (posição 1) vendida */
+  cartelas.appendRow([20000, '', '', false, '', '[]', '[]', '2026-08-10', false, '', '']); /* sem número: não é tocada */
+  const antes = JSON.stringify(cartelas.m);
+  const sim = chamar('reformarCartelas', {}, 'equipe');
+  assert.strictEqual(sim.sucesso, true);
+  assert.deepStrictEqual([sim.dados.simulacao, sim.dados.total, sim.dados.vendidas, sim.dados.comNumerosDiferentes, sim.dados.semNumero], [true, 6, 1, 6, 1]);
+  assert.deepStrictEqual([sim.dados.primeiraNova, sim.dados.ultimaNova], [1000, 1005]);
+  assert.strictEqual(JSON.stringify(cartelas.m), antes, 'simulação não grava');
+  const gradeA2 = cartelas.m.slice(1).find(l => l[cs] === 2 && l[cp] === 1)[cg];
+  const codigoAntigo = cartelas.m[5][cq];
+  assert.strictEqual(chamar('reformarCartelas', {}, 'vend').dados.perfilRestrito, true, 'vendedor não reforma');
+  const r = chamar('reformarCartelas', { confirmar: 'sim' }, 'equipe');
+  assert.strictEqual(r.dados.simulacao, false);
+  const linhas = cartelas.m.slice(1).filter(l => l[cs] !== '');
+  const grupos = {};
+  linhas.forEach(l => { (grupos[l[cs]] = grupos[l[cs]] || []).push(l); });
+  assert.deepStrictEqual(Object.keys(grupos).map(Number), [1000, 1001, 1002, 1003, 1004, 1005]);
+  Object.values(grupos).forEach(ls => { assert.strictEqual(new Set(ls.map(l => l[cn])).size, 1); assert.strictEqual(new Set(ls.map(l => l[cg])).size, 1); });
+  assert.strictEqual(grupos[1001][0][cg], gradeA2, 'a 2ª cartela ficou com a grade da sua Série A');
+  assert.strictEqual(cartelas.m[5][cc], 'Maria Souza', 'comprador mantido');
+  assert.strictEqual(cartelas.m[5][cq], codigoAntigo, 'código do QR mantido');
+  assert.strictEqual(cartelas.m[cartelas.m.length - 1][cs], '', 'linha sem número intacta');
+  assert.strictEqual(new Set(Object.values(grupos).map(ls => ls[0][cn])).size, 6, 'cartelas não repetem números entre si');
+  /* rodar de novo não muda nada */
+  const depois = JSON.stringify(cartelas.m);
+  chamar('reformarCartelas', { confirmar: 'sim' }, 'equipe');
+  assert.strictEqual(JSON.stringify(cartelas.m), depois);
+  /* gerar mais continua a partir da última */
+  const g = chamar('cadastrarSeriesEmLote', { quantidade: 2 }, 'equipe');
+  assert.deepStrictEqual([g.dados.primeiraSerie, g.dados.ultimaSerie], [1006, 1007]);
 });

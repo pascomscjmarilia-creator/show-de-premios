@@ -76,11 +76,11 @@
     <div class="metrica"><div class="n" id="m-total">0</div><div class="l">Ganhadores</div></div>
     <div class="metrica"><div class="n" id="m-quina">0</div><div class="l">Quinas</div></div>
     <div class="metrica"><div class="n" id="m-cheia">0</div><div class="l">Cartelas cheias</div></div>
-    <div class="metrica"><div class="n" id="m-sorteio">0</div><div class="l">Grupos sorteados</div></div>
+    <div class="metrica"><div class="n" id="m-sorteio">0</div><div class="l">Cartelas sorteadas</div></div>
   </div>
 
   <div class="barra">
-    <input type="search" id="busca" placeholder="🔍 Buscar nome, grupo, cartela, telefone ou prêmio" oninput="desenhar()">
+    <input type="search" id="busca" placeholder="🔍 Buscar nome, nº da cartela, telefone ou prêmio" oninput="desenhar()">
     <select id="fRodada" onchange="desenhar()" title="Rodada">
       <option value="0">Todas as rodadas</option>
       <option value="1">Série A</option><option value="2">Série B</option>
@@ -89,7 +89,7 @@
     <button class="chip on" data-f="todos"   onclick="filtrar(this)">Todos</button>
     <button class="chip"    data-f="quina"   onclick="filtrar(this)">Quina</button>
     <button class="chip"    data-f="cheia"   onclick="filtrar(this)">Cartela cheia</button>
-    <button class="chip"    data-f="sorteio" onclick="filtrar(this)">Sorteio de grupo</button>
+    <button class="chip"    data-f="sorteio" onclick="filtrar(this)">Sorteio de cartela</button>
   </div>
   <div class="barra">
     <button class="btn" onclick="abrirApresentacao()">📺 Apresentar em tela cheia</button>
@@ -99,7 +99,7 @@
 
   <div class="tabela-wrap">
     <table>
-      <thead><tr><th>Data e hora</th><th>Tipo</th><th>Série</th><th>Grupo</th><th>Cartela(s)</th><th>Ganhador</th><th>Telefone</th><th>Prêmio</th></tr></thead>
+      <thead><tr><th>Data e hora</th><th>Tipo</th><th>Série</th><th>Cartela Nº</th><th>Id(s)</th><th>Ganhador</th><th>Telefone</th><th>Prêmio</th></tr></thead>
       <tbody id="corpo"><tr><td colspan="8" class="mudo">Carregando…</td></tr></tbody>
     </table>
   </div>
@@ -116,7 +116,7 @@
 <script src="ganhadores-lib.js"></script>
 <script>
 var API = Acesso.authUrl;
-var FRONT_VERSION = '1.4'; // versão deste arquivo ganhadores.html — atualizar a cada mudança
+var FRONT_VERSION = '1.5'; // versão deste arquivo ganhadores.html — atualizar a cada mudança
 var todos = [];
 var filtro = 'todos';
 var timerApres = null;
@@ -194,7 +194,7 @@ function desenharApresentacao() {
   $('apresTitulo').textContent = '🏆 ' + Ganhadores.tituloApresentacao(filtro, Number($('fRodada').value) || 0);
   $('apresLista').innerHTML = lista.length ? lista.map(function(g) {
     var pills = (g.rodada ? '<div class="pill"><small>Série</small>' + esc('ABCD'.charAt(g.rodada - 1) || g.rodada) + '</div>' : '')
-      + (g.serie ? '<div class="pill"><small>Grupo</small>' + esc(g.serie) + '</div>' : '')
+      + (g.serie ? '<div class="pill"><small>Cartela Nº</small>' + esc(g.serie) + '</div>' : '')
       + (g.cartela ? '<div class="pill cart"><small>Cartela</small>' + esc(g.cartela) + '</div>' : '');
     return '<div class="gcard"><div class="tipo">' + esc(Ganhadores.rotuloFase(g.fase)) + (g.padrao ? ' · ' + esc(g.padrao) : '') + '</div>'
       + '<div class="pills">' + pills + '</div>'

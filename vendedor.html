@@ -66,9 +66,9 @@
   <div class="card">
     <h2>Nova venda</h2>
 
-    <label for="fSerie">Grupo vendido (o número do caderno)</label>
+    <label for="fSerie">Cartela vendida (o Nº da capa)</label>
     <input type="text" id="fSerie" inputmode="text" autocomplete="off" placeholder="Ex.: 7   ou   7, 12, 15-18" oninput="aoDigitarSerie()">
-    <div class="estado neutro" id="estSerie">Digite o número do grupo.</div>
+    <div class="estado neutro" id="estSerie">Digite o nº da cartela.</div>
 
     <label for="fNome">Nome do comprador</label>
     <input type="text" id="fNome" autocomplete="off" maxlength="80" placeholder="Nome e sobrenome">
@@ -93,7 +93,7 @@
   <div class="card">
     <h2>Minhas vendas</h2>
     <div class="metricas">
-      <div class="metrica"><div class="n" id="m-total">0</div><div class="l">Grupos</div></div>
+      <div class="metrica"><div class="n" id="m-total">0</div><div class="l">Cartelas</div></div>
       <div class="metrica"><div class="n" id="m-pagas">0</div><div class="l">Pagas</div></div>
       <div class="metrica"><div class="n" id="m-rec">0</div><div class="l">A receber</div></div>
     </div>
@@ -104,7 +104,7 @@
 
 <script>
 var API = Acesso.authUrl;
-var FRONT_VERSION = '1.3'; // versão deste arquivo vendedor.html — atualizar a cada mudança
+var FRONT_VERSION = '1.4'; // versão deste arquivo vendedor.html — atualizar a cada mudança
 var LS_VEND = 'bingo_vendedor_nome';
 var pago = null;            /* null = ainda não escolheu */
 var salvando = false, ultima = null /* { series, em } da última venda, para desfazer */;
@@ -147,7 +147,7 @@ function estado(texto, tipo) { $('estSerie').textContent = texto; $('estSerie').
 function aoDigitarSerie() {
   clearTimeout(timerSerie);
   var t = $('fSerie').value.trim();
-  if (!t) { estado('Digite o número do grupo.', 'neutro'); return; }
+  if (!t) { estado('Digite o nº da cartela.', 'neutro'); return; }
   if (!/^[\d\s,;\-a]+$/i.test(t)) { estado('Use só números, vírgula e traço (ex.: 7, 12, 15-18).', 'ruim'); return; }
   estado('Conferindo…', 'neutro');
   timerSerie = setTimeout(conferirSerie, 450);
@@ -158,11 +158,11 @@ function conferirSerie() {
   var meu = ++seqSerie;
   jsonp(API + '?acao=situacaoSeries&serie=' + encodeURIComponent(t), function(err, data) {
     if (meu !== seqSerie) return; /* já digitou outra coisa */
-    if (err || !data || !data.sucesso) { estado(erroDe(err, data, 'Não consegui conferir o grupo.'), 'ruim'); return; }
+    if (err || !data || !data.sucesso) { estado(erroDe(err, data, 'Não consegui conferir a cartela.'), 'ruim'); return; }
     var l = data.dados.series, naoExiste = l.filter(function(x) { return !x.existe; }), ocupadas = l.filter(function(x) { return x.existe && x.situacao !== 'livre'; });
-    if (naoExiste.length) estado('O grupo ' + naoExiste.map(function(x) { return x.serie; }).join(', ') + ' não existe.', 'ruim');
+    if (naoExiste.length) estado('A cartela ' + naoExiste.map(function(x) { return x.serie; }).join(', ') + ' não existe.', 'ruim');
     else if (ocupadas.length) estado('⛔ Já vendida: ' + ocupadas.map(function(x) { return x.serie; }).join(', ') + '. Confira o número.', 'ruim');
-    else estado('✅ ' + (l.length === 1 ? 'Disponível (Séries A, B, C e D)' : l.length + ' grupos disponíveis'), 'ok');
+    else estado('✅ ' + (l.length === 1 ? 'Disponível (Séries A, B, C e D)' : l.length + ' cartelas disponíveis'), 'ok');
   });
 }
 
@@ -170,13 +170,13 @@ function conferirSerie() {
 function registrar() {
   if (salvando) return;
   var serie = $('fSerie').value.trim(), nome = $('fNome').value.trim().replace(/\s+/g, ' '), tel = $('fTel').value, vend = $('fVend').value.trim().replace(/\s+/g, ' ');
-  if (!serie) { mensagem('Digite o número do grupo.', 'erro'); $('fSerie').focus(); return; }
+  if (!serie) { mensagem('Digite o nº da cartela.', 'erro'); $('fSerie').focus(); return; }
   if (!nome) { mensagem('Digite o nome do comprador.', 'erro'); $('fNome').focus(); return; }
   var dig = tel.replace(/\D/g, '');
   if (dig.length < 10) { mensagem('Digite o celular com DDD (10 ou 11 números).', 'erro'); $('fTel').focus(); return; }
   if (!vend) { mensagem('Digite o nome do vendedor.', 'erro'); $('fVend').focus(); return; }
   if (pago === null) { mensagem('Escolha o pagamento: "Já pagou" ou "A receber".', 'erro'); return; }
-  if (!confirm('Confirma a venda?\n\nGrupo: ' + serie + '\nComprador: ' + nome + '\nCelular: ' + tel + '\nVendedor: ' + vend + '\nPagamento: ' + (pago ? 'já pagou' : 'a receber'))) return;
+  if (!confirm('Confirma a venda?\n\nCartela Nº: ' + serie + '\nComprador: ' + nome + '\nCelular: ' + tel + '\nVendedor: ' + vend + '\nPagamento: ' + (pago ? 'já pagou' : 'a receber'))) return;
 
   salvando = true; $('btnSalvar').disabled = true; $('btnSalvar').textContent = 'Registrando…'; mensagem('');
   gravarLs(LS_VEND, vend);
@@ -186,11 +186,11 @@ function registrar() {
       salvando = false; $('btnSalvar').disabled = false; $('btnSalvar').textContent = 'Registrar venda';
       if (err || !data || !data.sucesso) { mensagem(erroDe(err, data, 'Não foi possível registrar. Tente de novo.'), 'erro'); conferirSerie(); return; }
       var d = data.dados;
-      mensagem('✔ ' + (d.series.length === 1 ? 'Grupo ' + d.series[0] + ' registrado' : 'Grupos ' + d.series.join(', ') + ' registrados') + ' para ' + d.comprador + '.', 'ok');
+      mensagem('✔ ' + (d.series.length === 1 ? 'Cartela ' + d.series[0] + ' registrada' : 'Cartelas ' + d.series.join(', ') + ' registradas') + ' para ' + d.comprador + '.', 'ok');
       ultima = { series: d.series, em: Date.now() };
       $('btnDesfazer').style.display = '';
       $('fSerie').value = ''; $('fNome').value = ''; $('fTel').value = ''; escolherPag(null);
-      estado('Digite o número do grupo.', 'neutro');
+      estado('Digite o nº da cartela.', 'neutro');
       $('fSerie').focus();
       carregarMinhas();
     });
@@ -199,11 +199,11 @@ function registrar() {
 /* Desfazer só vale para a última venda, por 5 minutos (engano de digitação) */
 function desfazer() {
   if (!ultima || Date.now() - ultima.em > 5 * 60 * 1000) { $('btnDesfazer').style.display = 'none'; mensagem('O prazo para desfazer (5 minutos) acabou. Fale com a coordenação.', 'erro'); return; }
-  if (!confirm('Desfazer a venda do(s) grupo(s) ' + ultima.series.join(', ') + '?')) return;
+  if (!confirm('Desfazer a venda da(s) cartela(s) ' + ultima.series.join(', ') + '?')) return;
   var series = ultima.series.join(',');
   jsonp(API + '?acao=desfazerVenda&serie=' + encodeURIComponent(series) + '&vendedor=' + encodeURIComponent($('fVend').value.trim()), function(err, data) {
     if (err || !data || !data.sucesso) { mensagem(erroDe(err, data, 'Não foi possível desfazer.'), 'erro'); return; }
-    mensagem('Venda desfeita. Os grupos voltaram a ficar disponíveis.', 'ok');
+    mensagem('Venda desfeita. As cartelas voltaram a ficar disponíveis.', 'ok');
     ultima = null; $('btnDesfazer').style.display = 'none';
     carregarMinhas();
   });
@@ -218,7 +218,7 @@ function carregarMinhas() {
     var d = data.dados;
     $('m-total').textContent = d.total; $('m-pagas').textContent = d.pagas; $('m-rec').textContent = d.aReceber;
     $('lista').innerHTML = d.series.length ? d.series.map(function(s) {
-      return '<div class="venda"><div class="s"><small>Grupo</small>' + esc(s.serie) + '</div><div class="i"><div class="n">' + esc(s.comprador) + '</div>'
+      return '<div class="venda"><div class="s"><small>Cartela</small>' + esc(s.serie) + '</div><div class="i"><div class="n">' + esc(s.comprador) + '</div>'
         + '<div class="t">' + esc(s.telefone) + ' · ' + esc(String(s.dataVenda).split('-').reverse().join('/')) + '</div></div>'
         + '<span class="tag ' + (s.paga ? 't-pago' : 't-rec') + '">' + (s.paga ? 'Pago' : 'A receber') + '</span></div>';
     }).join('') : '<div class="vazio">Nenhuma venda registrada por ' + esc(d.vendedor) + ' ainda.</div>';

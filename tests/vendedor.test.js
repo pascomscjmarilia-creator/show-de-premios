@@ -86,7 +86,7 @@ test('vender: recusa série já vendida e não altera nada (nem o comprador anti
   const { F, cartelas } = montar();
   F.venderSerie_(venda());
   const antes = JSON.stringify(cartelas.m);
-  assert.throws(() => F.venderSerie_(venda({ nome: 'Outra Pessoa', vendedor: 'Marta' })), /já vendido.*2/);
+  assert.throws(() => F.venderSerie_(venda({ nome: 'Outra Pessoa', vendedor: 'Marta' })), /já vendida.*2/);
   assert.strictEqual(JSON.stringify(cartelas.m), antes);
 });
 
@@ -94,8 +94,8 @@ test('vender várias séries: tudo ou nada', () => {
   const { F, cartelas } = montar();
   F.venderSerie_(venda({ serie: '3' }));
   const antes = JSON.stringify(cartelas.m);
-  assert.throws(() => F.venderSerie_(venda({ serie: '1-4' })), /já vendido.*3/);
-  assert.throws(() => F.venderSerie_(venda({ serie: '5, 99' })), /não encontrado.*99/);
+  assert.throws(() => F.venderSerie_(venda({ serie: '1-4' })), /já vendida.*3/);
+  assert.throws(() => F.venderSerie_(venda({ serie: '5, 99' })), /não encontrada.*99/);
   assert.strictEqual(JSON.stringify(cartelas.m), antes);
   const ok = clone(F.venderSerie_(venda({ serie: '4-6' })));
   assert.deepStrictEqual(ok.series, [4, 5, 6]);
@@ -127,7 +127,7 @@ test('vender: pagamento pendente fica como "a receber"', () => {
 test('duas vendas da mesma série seguidas: só a primeira vale', () => {
   const { F, cartelas } = montar();
   F.venderSerie_(venda({ nome: 'Primeiro', vendedor: 'Carlos' }));
-  assert.throws(() => F.venderSerie_(venda({ nome: 'Segundo', vendedor: 'Marta' })), /já vendido/);
+  assert.throws(() => F.venderSerie_(venda({ nome: 'Segundo', vendedor: 'Marta' })), /já vendida/);
   assert.strictEqual(cartelas.m[5][col(cartelas, 'comprador_nome')], 'Primeiro');
   assert.strictEqual(cartelas.m[5][col(cartelas, 'vendedor')], 'Carlos');
 });
@@ -167,5 +167,5 @@ test('desfazer: liberarSerie volta a série para livre e ela pode ser vendida de
 test('planilha sem séries: erro claro', () => {
   const { F, cartelas } = montar();
   const i = col(cartelas, 'serie'); cartelas.m.forEach(l => { l.splice(i, 2); });
-  assert.throws(() => F.venderSerie_(venda()), /grupos/);
+  assert.throws(() => F.venderSerie_(venda()), /cartelas numeradas/);
 });

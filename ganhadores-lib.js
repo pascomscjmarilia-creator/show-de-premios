@@ -14,7 +14,7 @@
   }
   function soDigitos(t) { return String(t == null ? '' : t).replace(/\D/g, ''); }
 
-  function rotuloFase(f) { return f === 'cheia' ? 'Cartela cheia' : f === 'sorteio' ? 'Sorteio de grupo' : 'Quina'; }
+  function rotuloFase(f) { return f === 'cheia' ? 'Cartela cheia' : f === 'sorteio' ? 'Sorteio de cartela' : 'Quina'; }
   function classe(f) { return f === 'cheia' ? 'cheia' : f === 'sorteio' ? 'sorteio' : 'quina'; }
 
   /* opcoes: { fase: 'todos'|'quina'|'cheia'|'sorteio', rodada: 0..4, busca: texto } */
@@ -41,7 +41,7 @@
   }
 
   function tituloApresentacao(fase, rodada) {
-    var base = fase === 'quina' ? 'Quinas' : fase === 'cheia' ? 'Cartelas cheias' : fase === 'sorteio' ? 'Sorteio de grupos' : 'Ganhadores';
+    var base = fase === 'quina' ? 'Quinas' : fase === 'cheia' ? 'Cartelas cheias' : fase === 'sorteio' ? 'Sorteio de cartelas' : 'Ganhadores';
     return base + (rodada ? ' — Série ' + ('ABCD'.charAt(rodada - 1) || rodada) : '');
   }
 
@@ -52,7 +52,7 @@
     return '"' + s.replace(/"/g, '""') + '"';
   }
   function paraCsv(lista) {
-    var cab = ['Data e hora', 'Tipo', 'Padrão', 'Série', 'Grupo', 'Cartela(s)', 'Ganhador', 'Telefone', 'Prêmio'];
+    var cab = ['Data e hora', 'Tipo', 'Padrão', 'Série', 'Cartela Nº', 'Id(s) na planilha', 'Ganhador', 'Telefone', 'Prêmio'];
     var linhas = [cab].concat(lista.map(function (g) {
       return [g.dataHora, rotuloFase(g.fase), g.padrao, g.rodada ? ('ABCD'.charAt(g.rodada - 1) || g.rodada) : '', g.serie || '', g.cartela, g.comprador, g.telefone, g.premio];
     }));

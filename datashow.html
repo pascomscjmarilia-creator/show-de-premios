@@ -301,10 +301,10 @@
     var grade = document.getElementById('ganhGrade'); grade.innerHTML = '';
     ganhItens.slice(ganhPagina * GANH_POR_PAGINA, (ganhPagina + 1) * GANH_POR_PAGINA).forEach(function(g) {
       var c = ganhEl('div', 'ganh-card');
-      c.appendChild(ganhEl('div', 'ganh-tipo', (g.fase === 'cheia' ? 'Cartela cheia' : g.fase === 'sorteio' ? 'Sorteio de grupo' : 'Quina') + (g.padrao ? ' · ' + g.padrao : '')));
+      c.appendChild(ganhEl('div', 'ganh-tipo', (g.fase === 'cheia' ? 'Cartela cheia' : g.fase === 'sorteio' ? 'Sorteio de cartela' : 'Quina') + (g.padrao ? ' · ' + g.padrao : '')));
       var pills = ganhEl('div', 'ganh-pills');
       if (g.rodada) pills.appendChild(ganhPill('Série', 'ABCD'.charAt(g.rodada - 1) || g.rodada));
-      if (g.serie) pills.appendChild(ganhPill('Grupo', String(g.serie)));
+      if (g.serie) pills.appendChild(ganhPill('Cartela Nº', String(g.serie)));
       if (g.cartela) pills.appendChild(ganhPill('Cartela', String(g.cartela), 'cart'));
       c.appendChild(pills);
       c.appendChild(ganhEl('div', 'ganh-nome', g.comprador || 'Sem comprador lançado'));

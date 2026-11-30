@@ -4,8 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Cadernos para imprimir — Show de Prêmios</title>
-<!-- series.html — Versão 2.0 (caderno A4 dobrado: capa + Séries A, B, C e D do mesmo grupo)
-     Cada grupo sai numa folha A4 deitada, impressa frente e verso e dobrada ao meio:
+<!-- series.html — Versão 2.1 (caderno A4 dobrado: capa + Séries A, B, C e D da mesma cartela Nº)
+     Cada cartela Nº sai numa folha A4 deitada, impressa frente e verso e dobrada ao meio:
        frente (lado de fora) = Série D (contracapa) | Capa + Série A
        verso  (lado de dentro) = Série B | Série C
      Sob cada número vai o patrocinador daquele número (aba Lista_Patrocinio); no centro, o patrocinador do número 0;
@@ -116,7 +116,7 @@
 
 <div class="barra">
   <h1>📄 Cadernos para imprimir</h1>
-  <label>Do grupo <input type="number" id="de" min="1" value="1"></label>
+  <label>Da cartela Nº <input type="number" id="de" min="1" value="1000"></label>
   <label>até <input type="number" id="ate" min="1" placeholder="todos"></label>
   <label title="Coloca o brasão da paróquia no centro do QR Code. Se algum celular tiver dificuldade para ler, desmarque e carregue de novo."><input type="checkbox" id="comBrasao" checked style="width:auto" onchange="if (document.querySelector('.folha')) desenhar()"> Brasão no QR</label>
   <button onclick="carregar()">Carregar</button>
@@ -126,9 +126,9 @@
 </div>
 
 <div class="aviso" id="aviso">
-  Cada grupo sai numa <b>folha A4 deitada, frente e verso</b>, que dobrada ao meio vira um caderno: capa + Série A, Série B, Série C e Série D (contracapa). As 4 séries têm os mesmos números.
-  Escolha o intervalo de grupos e clique em <b>Carregar</b>. Para imprimir: <b>Imprimir / Salvar em PDF</b> → tamanho <b>A4</b>, orientação <b>Paisagem</b>, margens <b>Nenhuma</b>,
-  marque <b>Elementos gráficos de segundo plano</b> e <b>Frente e verso — virar na borda curta</b>. Faça antes um teste com 1 grupo e confira a dobra.
+  Cada cartela Nº sai numa <b>folha A4 deitada, frente e verso</b>, que dobrada ao meio vira um caderno: capa + Série A, Série B, Série C e Série D (contracapa). As 4 séries têm os mesmos números.
+  Escolha o intervalo de números e clique em <b>Carregar</b>. Para imprimir: <b>Imprimir / Salvar em PDF</b> → tamanho <b>A4</b>, orientação <b>Paisagem</b>, margens <b>Nenhuma</b>,
+  marque <b>Elementos gráficos de segundo plano</b> e <b>Frente e verso — virar na borda curta</b>. Faça antes um teste com 1 cartela e confira a dobra.
 </div>
 
 <div class="evento-box">
@@ -285,7 +285,7 @@ function htmlCaderno(g) {
 function desenhar() {
   $('folhas').innerHTML = grupos.map(htmlCaderno).join('');
   $('aviso').style.display = 'none';
-  $('status').textContent = (semQR ? '⚠️ Cadernos sem QR Code (servidor desatualizado). ' : '✅ ') + grupos.length + ' caderno(s): grupo ' + grupos[0].serie + ' a ' + grupos[grupos.length - 1].serie + ' (' + grupos.length * 2 + ' páginas, frente e verso)';
+  $('status').textContent = (semQR ? '⚠️ Cadernos sem QR Code (servidor desatualizado). ' : '✅ ') + grupos.length + ' caderno(s): Nº ' + grupos[0].serie + ' a ' + grupos[grupos.length - 1].serie + ' (' + grupos.length * 2 + ' páginas, frente e verso)';
 }
 
 function carregar() {
@@ -299,7 +299,7 @@ function carregar() {
       return;
     }
     grupos = data.dados.series || [];
-    if (!grupos.length) { $('status').textContent = 'Nenhum grupo nesse intervalo. Gere os grupos no Cadastro.'; return; }
+    if (!grupos.length) { $('status').textContent = 'Nenhuma cartela nesse intervalo. Gere as cartelas no Cadastro.'; return; }
     $('status').textContent = 'Gerando os QR Codes…';
     jsonp(API + '?acao=listarCodigosQR', function(err2, data2) {
       codigos = {}; semQR = false;
