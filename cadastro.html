@@ -193,14 +193,14 @@
 
     <!-- AVANÇADO: CORRIGIR UMA CARTELA ISOLADA -->
     <details class="avancado" style="border:1px dashed var(--cinza-borda);border-radius:12px;padding:10px 12px;background:#fcf8f7">
-      <summary style="cursor:pointer;font-weight:600;color:var(--verde-escuro);font-size:13px">⚙️ Avançado: corrigir uma cartela isolada</summary>
-      <div style="font-size:12px;color:var(--texto-sec);margin:8px 0 12px">Use só para acertar uma cartela específica. Para vender, use <b>Vendas por cartela</b>.</div>
+      <summary style="cursor:pointer;font-weight:600;color:var(--verde-escuro);font-size:13px">⚙️ Avançado: corrigir os dados de uma cartela (Nº)</summary>
+      <div style="font-size:12px;color:var(--texto-sec);margin:8px 0 12px">Corrige comprador e pagamento de uma cartela Nº inteira (as 4 séries juntas). Para vender, use <b>Vendas por cartela</b>.</div>
       <div style="display:flex;flex-direction:column;gap:16px">
     <!-- BUSCA -->
     <div class="card">
-      <div class="card-title">🔍 Buscar cartela pelo número</div>
+      <div class="card-title">🔍 Buscar cartela pelo Nº</div>
       <div class="busca-wrap">
-        <input type="number" id="inputId" placeholder="Ex: 10" min="1"
+        <input type="number" id="inputId" placeholder="Ex: 1000" min="1"
                onkeydown="if(event.key==='Enter') buscarCartela()">
         <button class="btn-buscar" onclick="buscarCartela()">Buscar</button>
       </div>
@@ -275,7 +275,7 @@
     <div class="card">
       <div class="card-title">📊 Resumo</div>
       <div class="stat-row">
-        <span class="stat-label">Total de cartelas</span>
+        <span class="stat-label">Total de cartelas (Nº)</span>
         <span class="stat-valor verde" id="statTotal">—</span>
       </div>
       <div class="stat-row">
@@ -320,7 +320,7 @@
 <script src="acesso.js"></script>
 <script>
 var API = 'https://script.google.com/macros/s/AKfycbxi282C_QHoo5Xm7bqinACTWwzNh9x32aWikssVJ7REoIH1lnOSucgPHslkhHvf8PSP/exec';
-var FRONT_VERSION = '1.15'; // versão deste arquivo cadastro.html — atualizar a cada mudança
+var FRONT_VERSION = '1.16'; // versão deste arquivo cadastro.html — atualizar a cada mudança
 
 var cartelaAtual  = null;
 var historicoSessao = [];
@@ -370,7 +370,7 @@ function buscarCartela() {
   document.getElementById('formSection').classList.remove('show');
   cartelaAtual = null;
 
-  jsonp(API + '?acao=buscarCartela&id=' + id, function(err, data) {
+  jsonp(API + '?acao=buscarSerie&serie=' + id, function(err, data) {
     if (err || !data) {
       inp.className = 'nao-encontrado';
       setStatus('nao-encontrada', '❌', 'Erro de conexão. Tente novamente.');
@@ -378,11 +378,15 @@ function buscarCartela() {
     }
     if (!data.sucesso) {
       inp.className = 'nao-encontrado';
-      setStatus('nao-encontrada', '❌', 'Cartela #' + id + ' não encontrada na planilha.');
+      setStatus('nao-encontrada', '❌', 'Cartela Nº ' + id + ' não encontrada na planilha.');
       return;
     }
 
-    var c = data.dados.cartela;
+    /* a cartela Nº = 4 séries; os dados do comprador são os da primeira série vendida (ou da Série A) */
+    var cs = data.dados.cartelas || [];
+    var vend = cs.filter(function(x) { return x.comprador && x.comprador.trim(); });
+    var base = vend[0] || cs[0] || {};
+    var c = { id: data.dados.serie, comprador: vend.length ? base.comprador : '', telefone: vend.length ? base.telefone : '', paga: vend.length > 0 && vend.every(function(x) { return x.paga; }) };
     cartelaAtual = c;
 
     var temComprador = c.comprador && c.comprador.trim() !== '';
@@ -390,13 +394,13 @@ function buscarCartela() {
     inp.className = 'encontrado';
 
     if (temComprador) {
-      setStatus('vendida', '⚠️', 'Cartela já vendida para: ' + c.comprador + '. Você pode atualizar os dados.');
+      setStatus('vendida', '⚠️', 'Cartela Nº ' + c.id + ' já vendida para: ' + c.comprador + '. Você pode atualizar os dados (vale para as Séries A, B, C e D).');
     } else {
-      setStatus('livre', '✅', 'Cartela disponível! Preencha os dados do comprador.');
+      setStatus('livre', '✅', 'Cartela Nº ' + c.id + ' disponível! Preencha os dados do comprador.');
     }
 
     /* Preenche o formulário */
-    document.getElementById('infoId').textContent           = '#' + c.id;
+    document.getElementById('infoId').textContent           = 'Nº ' + c.id;
     document.getElementById('infoCompradorAtual').textContent = temComprador ? c.comprador : 'Sem comprador';
     document.getElementById('infoPagaAtual').textContent    = c.paga ? '✅ Pago' : '⏳ Pendente';
     document.getElementById('fNome').value      = c.comprador  || '';
@@ -434,7 +438,7 @@ function salvarVenda() {
 
   document.getElementById('btnSalvar').disabled = true;
 
-  jsonp(API + '?acao=atualizarCartela&id=' + cartelaAtual.id
+  jsonp(API + '?acao=atualizarSerie&serie=' + cartelaAtual.id
       + '&nome=' + encodeURIComponent(nome)
       + '&telefone=' + encodeURIComponent(document.getElementById('fTelefone').value)
       + '&paga=' + (document.getElementById('fPaga').value === 'true')
@@ -445,7 +449,7 @@ function salvarVenda() {
         toast('Erro ao salvar: ' + ((data && data.dados && data.dados.mensagem) || (err && err.message) || 'desconhecido'), true);
         return;
       }
-      toast('✅ Cartela #' + cartelaAtual.id + ' salva para ' + nome + '!');
+      toast('✅ Cartela Nº ' + cartelaAtual.id + ' (Séries A–D) salva para ' + nome + '!');
 
       /* Histórico da sessão */
       historicoSessao.unshift({
@@ -476,14 +480,12 @@ function carregarEstatisticas() {
   jsonp(API + '?acao=listarCartelas&pagina=1&limite=1', function(err, data) {
     if (err || !data || !data.sucesso) return;
     var d = data.dados;
-    var total    = d.totalCartelas || 0;
-    var vendidas = d.cartelas ? d.cartelas.filter(function(c) { return c.comprador && c.comprador.trim(); }).length : 0;
-    /* Para estatísticas completas precisamos de todas — usamos só o total por ora */
-    document.getElementById('statTotal').textContent = total;
+    /* o total certo (por Nº) sai da contagem completa abaixo */
+    document.getElementById('statTotal').textContent = '…';
     document.getElementById('barraFill').style.width = '0%';
   });
   /* Busca stats completas */
-  _carregarStatsCompletas(1, { total:0, vendidas:0, pagas:0 });
+  _carregarStatsCompletas(1, { porNumero: {} });
 }
 
 function _carregarStatsCompletas(pagina, acc) {
@@ -491,10 +493,16 @@ function _carregarStatsCompletas(pagina, acc) {
     if (err || !data || !data.sucesso) return;
     var d = data.dados;
     var lote = d.cartelas || [];
+    /* 1 cartela = 1 Nº (as 4 séries juntas); linha sem Nº conta sozinha */
     lote.forEach(function(c) {
-      acc.total++;
-      if (c.comprador && c.comprador.trim()) acc.vendidas++;
-      if (c.paga) acc.pagas++;
+      var k = c.serie ? 'n' + c.serie : 'id' + c.id;
+      var x = acc.porNumero[k] || (acc.porNumero[k] = { vendida: false, paga: true });
+      if (c.comprador && c.comprador.trim()) { x.vendida = true; if (!c.paga) x.paga = false; }
+    });
+    acc.total = 0; acc.vendidas = 0; acc.pagas = 0;
+    Object.keys(acc.porNumero).forEach(function(k) {
+      var x = acc.porNumero[k]; acc.total++;
+      if (x.vendida) { acc.vendidas++; if (x.paga) acc.pagas++; }
     });
     if (d.temProxima) {
       _carregarStatsCompletas(pagina + 1, acc);
@@ -521,7 +529,7 @@ function renderHistorico() {
   }
   el.innerHTML = historicoSessao.map(function(h) {
     return '<div class="hist-item" onclick="recarregarCartela(' + h.id + ')">' +
-      '<span class="id">#' + h.id + '</span>' +
+      '<span class="id">Nº ' + h.id + '</span>' +
       '<span class="nome">' + (h.nome || '—') + '</span>' +
       '<span class="paga ' + (h.paga ? 'sim' : 'nao') + '">' + (h.paga ? 'Pago' : 'Pendente') + '</span>' +
     '</div>';

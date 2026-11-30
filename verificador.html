@@ -285,7 +285,7 @@ var termoBusca  = '';
 var itemAtual   = null;  // alerta em exibição (para registrar o ganhador ao confirmar)
 var registrados = 0;
 var LIMITE = 200;   // cartelas por página — ajuste conforme necessário
-var FRONT_VERSION = '1.17'; // versão deste arquivo verificador.html — atualizar a cada mudança
+var FRONT_VERSION = '1.18'; // versão deste arquivo verificador.html — atualizar a cada mudança
 
 /* ── VERSÃO (front-end + API) ── */
 function atualizarVersaoExibida(versaoApi) {
@@ -380,7 +380,7 @@ function buscarPagina(pagina) {
     var d            = data.dados;
     var lote         = d.cartelas || [];
     var totalPaginas = d.totalPaginas || 1;
-    var totalGeral   = d.totalCartelas || lote.length;
+    var totalGeral   = d.totalCartelas || lote.length; /* linhas da planilha (4 por cartela Nº) */
     var temProxima   = d.temProxima || false;
 
     /* Acumula cartelas */
@@ -404,7 +404,7 @@ function buscarPagina(pagina) {
     /* Atualiza progresso */
     var pct = Math.round((pagina / totalPaginas) * 100);
     mostrarProgresso(
-      'Carregando… ' + cartelas.length + ' de ' + totalGeral + ' cartelas',
+      'Carregando cartelas… ' + pct + '%',
       pct
     );
 
@@ -414,7 +414,7 @@ function buscarPagina(pagina) {
     atualizarContadores();
 
     document.getElementById('info-paginas').textContent =
-      cartelas.length + ' de ' + totalGeral + ' cartelas carregadas';
+      Math.round(cartelas.length / totalGeral * 100) + '% carregado';
 
     if (temProxima) {
       /* Pequeno delay para não travar o browser */
@@ -425,7 +425,7 @@ function buscarPagina(pagina) {
       esconderProgresso();
       ajustarRodadaSemSeries();
       document.getElementById('info-paginas').textContent =
-        cartelas.length + ' cartelas carregadas';
+        textoTotalCartelas() + ' carregadas';
     }
   });
 }
@@ -434,6 +434,13 @@ function buscarPagina(pagina) {
    RODADA EM JOGO E BUSCA
 ══════════════════════════════════════════════════════ */
 /* Rodada N: concorre a cartela de posição N em cada série (0 = todas). */
+/* 1 cartela = 1 Nº com as Séries A–D: conta os Nº distintos */
+function textoTotalCartelas() {
+  var nums = {}, soltas = 0;
+  cartelas.forEach(function(c) { if (c.serie) nums[c.serie] = 1; else soltas++; });
+  var n = Object.keys(nums).length + soltas;
+  return n + (n === 1 ? ' cartela' : ' cartelas') + ' (Nº)';
+}
 function emJogo(c) { return rodadaAtual === 0 || c.posicao === rodadaAtual; }
 
 function letraSerie(n) { return 'ABCD'.charAt(Number(n) - 1) || ''; }
