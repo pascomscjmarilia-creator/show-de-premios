@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Cadernos para imprimir — Show de Prêmios</title>
-<!-- series.html — Versão 2.1 (caderno A4 dobrado: capa + Séries A, B, C e D da mesma cartela Nº)
+<!-- series.html — Versão 2.2 (Nº da cartela em destaque; caderno A4 dobrado: capa + Séries A, B, C e D da mesma cartela Nº)
      Cada cartela Nº sai numa folha A4 deitada, impressa frente e verso e dobrada ao meio:
        frente (lado de fora) = Série D (contracapa) | Capa + Série A
        verso  (lado de dentro) = Série B | Série C
@@ -50,8 +50,9 @@
   .pagina { width: 148.5mm; height: 210mm; padding: 7mm 7mm 6mm; display: flex; flex-direction: column; position: relative; }
   .rotulo-pag { position: absolute; bottom: 1.6mm; right: 7mm; font-size: 6pt; color: #b0b0b0; }
 
-  .cab-serie { display: flex; align-items: baseline; justify-content: center; position: relative; margin-top: 1mm; }
-  .cab-serie .nro { position: absolute; left: 0; bottom: 1mm; font-size: 9pt; font-weight: 700; color: #555; }
+  .cab-serie { display: flex; align-items: center; justify-content: center; position: relative; margin-top: 1mm; min-height: 11mm; }
+  .cab-serie .nro { position: absolute; left: 0; top: 50%; transform: translateY(-50%); display: flex; align-items: baseline; gap: 1mm; border: .7mm solid #d32f2f; border-radius: 2mm; padding: .6mm 2.4mm; background: #fff4f2; color: #b71c1c; font: 900 20pt/1 'Arial Black', 'Segoe UI', Arial; letter-spacing: .02em; }
+  .cab-serie .nro small { font: 900 9pt 'Segoe UI', Arial; }
   .cab-serie .serie { font: 900 19pt 'Arial Black', 'Segoe UI', Arial; letter-spacing: .02em; }
   .cab-serie .serie b { color: #d32f2f; }
   .premios { text-align: center; font: 800 11.5pt 'Segoe UI', Arial; margin: .5mm 0 2mm; letter-spacing: .01em; }
@@ -73,6 +74,8 @@
   .com-capa .num { font-size: 20pt; }
   .com-capa .pat { font-size: 5pt; margin-top: .6mm; }
   .com-capa .cab-serie .serie { font-size: 14pt; }
+  .com-capa .cab-serie { min-height: 9mm; }
+  .com-capa .cab-serie .nro { font-size: 15pt; padding: .4mm 2mm; }
   .com-capa .premios { font-size: 9.5pt; margin-bottom: 1.4mm; }
   .capa { display: grid; grid-template-columns: 24mm 1fr 25mm; align-items: center; gap: 2mm; }
   .selo { width: 23mm; height: 23mm; border-radius: 50%; background: radial-gradient(circle, #ffe14a 55%, #f9b800 56%); border: .6mm dashed #d32f2f; display: flex; flex-direction: column; align-items: center; justify-content: center; transform: rotate(-12deg); text-align: center; }
@@ -240,7 +243,7 @@ function tabela(grade) {
 
 function cabecalhoSerie(grupo, letra) {
   var cheia = evento['premio' + letra];
-  return '<div class="cab-serie"><span class="nro">Nº ' + quatro(grupo) + '</span><span class="serie">SÉRIE <b>' + letra + '</b></span></div>' +
+  return '<div class="cab-serie"><span class="nro"><small>Nº</small>' + quatro(grupo) + '</span><span class="serie">SÉRIE <b>' + letra + '</b></span></div>' +
     '<div class="premios">QUINA: <b class="vermelho">' + esc(evento.quina || 'BRINDE') + '</b>' +
     (cheia ? ' – CARTELA CHEIA <b class="vermelho">' + esc(cheia) + '</b>' : '') + '</div>';
 }
