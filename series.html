@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Cadernos para imprimir — Show de Prêmios</title>
-<!-- series.html — Versão 2.3 (explosão de foguete junino na capa; Nº da cartela em destaque; caderno A4 dobrado: capa + Séries A, B, C e D da mesma cartela Nº)
+<!-- series.html — Versão 2.4 (valor da explosão sempre dentro da faixa; explosão de foguete junino na capa; Nº da cartela em destaque; caderno A4 dobrado: capa + Séries A, B, C e D da mesma cartela Nº)
      Cada cartela Nº sai numa folha A4 deitada, impressa frente e verso e dobrada ao meio:
        frente (lado de fora) = Série D (contracapa) | Capa + Série A
        verso  (lado de dentro) = Série B | Série C
@@ -274,11 +274,13 @@ function explosaoSVG(total, titulo) {
   s += '<ellipse cx="' + cx + '" cy="' + cy + '" rx="86" ry="42" fill="none" stroke="#fff" stroke-width="1.6" stroke-dasharray="1 5" stroke-linecap="round" opacity=".9"/>';
   /* textos no centro */
   var t = 'font-family="\'Arial Black\',Arial,sans-serif" font-weight="900" text-anchor="middle"';
-  s += '<text x="' + cx + '" y="43" ' + t + ' font-size="25" fill="#d32f2f" stroke="#fff" stroke-width="5" paint-order="stroke" letter-spacing=".5">SHOW <tspan font-size="15">de</tspan></text>';
-  s += '<text x="' + cx + '" y="72" ' + t + ' font-size="31" fill="#d32f2f" stroke="#fff" stroke-width="5.5" paint-order="stroke" letter-spacing="1">PRÊMIOS</text>';
+  s += '<text x="' + cx + '" y="43" ' + t + ' font-size="25" fill="#d32f2f" stroke="#fff" stroke-width="5" paint-order="stroke" textLength="128" lengthAdjust="spacingAndGlyphs">SHOW <tspan font-size="15">de</tspan></text>';
+  s += '<text x="' + cx + '" y="72" ' + t + ' font-size="31" fill="#d32f2f" stroke="#fff" stroke-width="5.5" paint-order="stroke" textLength="150" lengthAdjust="spacingAndGlyphs">PRÊMIOS</text>';
   if (total) {
-    s += '<rect x="' + (cx - 58) + '" y="79" width="116" height="25" rx="5" fill="#d32f2f" stroke="#fff" stroke-width="2.4"/>';
-    s += '<text x="' + cx + '" y="97.5" ' + t + ' font-size="19" fill="#fff">' + total + '</text>';
+    /* a largura do texto é fixada (textLength): o valor nunca vaza da faixa, qualquer que seja a fonte do computador */
+    var tl = Math.min(132, Math.max(40, String(total).replace(/&[a-z#0-9]+;/g, 'x').length * 10.6));
+    s += '<rect x="' + (cx - tl / 2 - 11) + '" y="79" width="' + (tl + 22) + '" height="25" rx="5" fill="#d32f2f" stroke="#fff" stroke-width="2.4"/>';
+    s += '<text x="' + cx + '" y="97.5" ' + t + ' font-size="19" fill="#fff" textLength="' + tl + '" lengthAdjust="spacingAndGlyphs">' + total + '</text>';
   }
   return '<svg class="explosao" viewBox="0 0 ' + W + ' ' + H + '" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="' + titulo + '">' +
     '<defs><radialGradient id="gExp" cx="50%" cy="50%" r="60%"><stop offset="0" stop-color="#fff6a8"/><stop offset=".6" stop-color="#ffd21f"/><stop offset="1" stop-color="#ffb000"/></radialGradient></defs>' + s + '</svg>';
