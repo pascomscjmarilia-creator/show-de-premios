@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Cadernos para imprimir — Show de Prêmios</title>
-<!-- series.html — Versão 2.2 (Nº da cartela em destaque; caderno A4 dobrado: capa + Séries A, B, C e D da mesma cartela Nº)
+<!-- series.html — Versão 2.3 (explosão de foguete junino na capa; Nº da cartela em destaque; caderno A4 dobrado: capa + Séries A, B, C e D da mesma cartela Nº)
      Cada cartela Nº sai numa folha A4 deitada, impressa frente e verso e dobrada ao meio:
        frente (lado de fora) = Série D (contracapa) | Capa + Série A
        verso  (lado de dentro) = Série B | Série C
@@ -69,7 +69,7 @@
   .centro { justify-content: center; background: #f6f6f6; }
   .centro-logo { font: 900 8.5pt/1.05 'Segoe UI', Arial; color: #b71c1c; padding: 0 .5mm; }
 
-  .com-capa .grade { grid-auto-rows: 14.2mm; }
+  .com-capa .grade { grid-auto-rows: 13.2mm; }
   .com-capa .faixa span { font-size: 24pt; line-height: 9.5mm; }
   .com-capa .num { font-size: 20pt; }
   .com-capa .pat { font-size: 5pt; margin-top: .6mm; }
@@ -77,16 +77,13 @@
   .com-capa .cab-serie { min-height: 9mm; }
   .com-capa .cab-serie .nro { font-size: 15pt; padding: .4mm 2mm; }
   .com-capa .premios { font-size: 9.5pt; margin-bottom: 1.4mm; }
-  .capa { display: grid; grid-template-columns: 24mm 1fr 25mm; align-items: center; gap: 2mm; }
+  .capa { display: grid; grid-template-columns: 22mm 1fr 23mm; align-items: center; gap: 1mm; }
   .selo { width: 23mm; height: 23mm; border-radius: 50%; background: radial-gradient(circle, #ffe14a 55%, #f9b800 56%); border: .6mm dashed #d32f2f; display: flex; flex-direction: column; align-items: center; justify-content: center; transform: rotate(-12deg); text-align: center; }
   .selo span { font: 800 7pt 'Segoe UI', Arial; color: #b71c1c; }
   .selo b { font: 900 9pt 'Arial Black', Arial; color: #b71c1c; }
-  .titulo { display: flex; align-items: center; justify-content: center; gap: 2mm; }
-  .titulo img { height: 21mm; }
-  .show { font: 900 21pt/1 'Arial Black', Arial; color: #f5b800; -webkit-text-stroke: .35mm #b71c1c; letter-spacing: .02em; }
-  .show small { font-size: 11pt; -webkit-text-stroke: 0; color: #b71c1c; }
-  .premios-t { font: 900 19pt/1 'Arial Black', Arial; color: #d32f2f; letter-spacing: .03em; }
-  .total { display: inline-block; margin-top: .8mm; background: #d32f2f; color: #fff; font: 900 11pt 'Arial Black', Arial; padding: .4mm 2.5mm; border-radius: 1.2mm; }
+  .titulo { display: flex; align-items: center; justify-content: center; margin: -1mm -2mm; }
+  .explosao { width: 100%; height: auto; display: block; overflow: visible; }
+  .brasao-linha { height: 8.5mm; vertical-align: middle; margin-right: 1.6mm; }
   .qr { text-align: center; }
   .qr-img svg { width: 22mm; height: 22mm; display: block; margin: 0 auto; }
   .qr-txt { font: 800 6pt/1.15 'Segoe UI', Arial; color: #b71c1c; margin-top: .5mm; }
@@ -248,6 +245,45 @@ function cabecalhoSerie(grupo, letra) {
     (cheia ? ' – CARTELA CHEIA <b class="vermelho">' + esc(cheia) + '</b>' : '') + '</div>';
 }
 
+/* Explosão de foguete de festa junina (SVG) com "SHOW de PRÊMIOS" e o valor no centro. */
+function explosaoSVG(total, titulo) {
+  var W = 320, H = 124, cx = 160, cy = 60, cores = ['#ffd21f', '#ff7a00', '#e53935', '#2e9e3e', '#1d6fd1'];
+  var rad = Math.PI / 180, s = '';
+  function pt(a, rx, ry) { return [(cx + Math.cos(a * rad) * rx).toFixed(1), (cy + Math.sin(a * rad) * ry).toFixed(1)]; }
+
+  /* rastros do foguete: riscos que saem do centro, com uma bolinha na ponta */
+  for (var i = 0; i < 40; i++) {
+    var a = i * 9 + 2, longo = i % 2 === 0, cor = cores[i % cores.length];
+    var p1 = pt(a, 100, 47), p2 = pt(a, longo ? 154 : 132, longo ? 61 : 54);
+    s += '<line x1="' + p1[0] + '" y1="' + p1[1] + '" x2="' + p2[0] + '" y2="' + p2[1] + '" stroke="' + cor + '" stroke-width="' + (longo ? 3.2 : 2.2) + '" stroke-linecap="round"/>';
+    s += '<circle cx="' + p2[0] + '" cy="' + p2[1] + '" r="' + (longo ? 3.4 : 2.4) + '" fill="' + cor + '"/>';
+  }
+  /* faíscas (estrelinhas de 4 pontas) espalhadas */
+  var faiscas = [[22, 18], [300, 20], [14, 74], [308, 80], [48, 108], [276, 108], [92, 8], [232, 7], [160, 117], [34, 46], [290, 52]];
+  faiscas.forEach(function (f, k) {
+    var r = k % 3 === 0 ? 7 : 5, c = cores[(k + 1) % cores.length], x = f[0], y = f[1];
+    s += '<path d="M' + x + ' ' + (y - r) + ' L' + (x + r * .28) + ' ' + (y - r * .28) + ' L' + (x + r) + ' ' + y + ' L' + (x + r * .28) + ' ' + (y + r * .28) + ' L' + x + ' ' + (y + r) + ' L' + (x - r * .28) + ' ' + (y + r * .28) + ' L' + (x - r) + ' ' + y + ' L' + (x - r * .28) + ' ' + (y - r * .28) + ' Z" fill="' + c + '" stroke="#fff" stroke-width=".8"/>';
+  });
+  /* o "estouro": estrela irregular amarela com contorno vermelho */
+  var pts = [];
+  for (var j = 0; j < 36; j++) {
+    var ang = j * 10, ext = j % 2 === 0, p = pt(ang, ext ? 106 : 88, ext ? 54 : 44);
+    pts.push(p[0] + ',' + p[1]);
+  }
+  s += '<polygon points="' + pts.join(' ') + '" fill="url(#gExp)" stroke="#d32f2f" stroke-width="3.2" stroke-linejoin="round"/>';
+  s += '<ellipse cx="' + cx + '" cy="' + cy + '" rx="86" ry="42" fill="none" stroke="#fff" stroke-width="1.6" stroke-dasharray="1 5" stroke-linecap="round" opacity=".9"/>';
+  /* textos no centro */
+  var t = 'font-family="\'Arial Black\',Arial,sans-serif" font-weight="900" text-anchor="middle"';
+  s += '<text x="' + cx + '" y="43" ' + t + ' font-size="25" fill="#d32f2f" stroke="#fff" stroke-width="5" paint-order="stroke" letter-spacing=".5">SHOW <tspan font-size="15">de</tspan></text>';
+  s += '<text x="' + cx + '" y="72" ' + t + ' font-size="31" fill="#d32f2f" stroke="#fff" stroke-width="5.5" paint-order="stroke" letter-spacing="1">PRÊMIOS</text>';
+  if (total) {
+    s += '<rect x="' + (cx - 58) + '" y="79" width="116" height="25" rx="5" fill="#d32f2f" stroke="#fff" stroke-width="2.4"/>';
+    s += '<text x="' + cx + '" y="97.5" ' + t + ' font-size="19" fill="#fff">' + total + '</text>';
+  }
+  return '<svg class="explosao" viewBox="0 0 ' + W + ' ' + H + '" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="' + titulo + '">' +
+    '<defs><radialGradient id="gExp" cx="50%" cy="50%" r="60%"><stop offset="0" stop-color="#fff6a8"/><stop offset=".6" stop-color="#ffd21f"/><stop offset="1" stop-color="#ffb000"/></radialGradient></defs>' + s + '</svg>';
+}
+
 var LOGO_QR = { href: 'imagens/brasao.png', proporcao: 120 / 213 };
 function baseComprador() { return new URL('comprador.html', location.href).href; }
 
@@ -260,11 +296,10 @@ function capa(grupo) {
   var linhaData = [evento.dia, evento.hora, evento.data].filter(function(x) { return x; }).map(esc).join(' · ');
   return '<div class="capa">' +
     '<div class="selo"><span>CARTELA</span><b>' + esc(evento.preco || '') + '</b></div>' +
-    '<div class="titulo"><img src="imagens/brasao.png" alt=""><div><div class="show">SHOW <small>de</small></div><div class="premios-t">PRÊMIOS</div>' +
-      (evento.premioTotal ? '<div class="total">' + esc(evento.premioTotal) + '</div>' : '') + '</div></div>' +
+    '<div class="titulo">' + explosaoSVG(esc(evento.premioTotal || ''), 'Show de Prêmios') + '</div>' +
     '<div class="qr">' + qr + '</div></div>' +
     (linhaData ? '<div class="data">' + linhaData + '</div>' : '') +
-    '<div class="paroquia">' + esc(evento.paroquia || '') + '</div>' +
+    '<div class="paroquia"><img class="brasao-linha" src="imagens/brasao.png" alt="">' + esc(evento.paroquia || '') + '</div>' +
     (evento.local ? '<div class="local">O EVENTO SERÁ REALIZADO NO ' + esc(evento.local) + '</div>' : '');
 }
 
